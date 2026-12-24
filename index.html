@@ -15,11 +15,11 @@
     label { font-size: 12px; color: #94a3b8; display: block; margin-bottom: 6px; font-weight: 600; }
     
     .reyon-row { display: flex; gap: 8px; }
-    input[type="text"] {
+    input[type="text"], input[type="number"] {
       flex: 1; padding: 12px; font-size: 18px; font-weight: bold; text-transform: uppercase;
       border: 2px solid #334155; border-radius: 8px; background: #0f172a; color: #22c55e; outline: none;
     }
-    input[type="text"]:focus { border-color: #38bdf8; }
+    input[type="text"]:focus, input[type="number"]:focus { border-color: #38bdf8; }
     
     .btn {
       border: none; border-radius: 8px; padding: 12px 14px; font-size: 14px; font-weight: 700;
@@ -43,17 +43,36 @@
     .btn-shelf { background: #10b981; color: #052e16; }
     .btn-etiket { background: #f59e0b; color: #451a03; }
     
-    .list-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .list-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 6px; }
     .badge { background: #334155; padding: 3px 8px; border-radius: 99px; font-size: 12px; }
+    .header-actions { display: flex; gap: 6px; }
+    .btn-bulk { background: #3b82f6; color: white; padding: 5px 10px; font-size: 12px; }
     .btn-clear { background: transparent; color: #f87171; border: 1px solid #f87171; padding: 4px 8px; font-size: 12px; }
     
-    ul { list-style: none; padding: 0; margin: 0; max-height: 240px; overflow-y: auto; }
+    ul { list-style: none; padding: 0; margin: 0; max-height: 280px; overflow-y: auto; }
     li {
       display: flex; justify-content: space-between; align-items: center;
       padding: 8px 10px; background: #0f172a; border-radius: 6px; margin-bottom: 6px; font-size: 14px;
     }
     .item-info span { color: #38bdf8; font-weight: 700; margin-right: 8px; }
-    .btn-del { background: #dc2626; color: white; border: none; border-radius: 4px; padding: 4px 8px; font-size: 12px; }
+    .item-actions { display: flex; gap: 6px; }
+    .btn-edit { background: #eab308; color: #422006; border: none; border-radius: 4px; padding: 5px 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .btn-del { background: #dc2626; color: white; border: none; border-radius: 4px; padding: 5px 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.75);
+      align-items: center; justify-content: center; padding: 16px; z-index: 999;
+    }
+    .modal-box {
+      background: #1e293b; border: 1px solid #334155; border-radius: 12px;
+      padding: 18px; width: 100%; max-width: 400px; box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+    }
+    .modal-box h3 { margin: 0 0 12px; font-size: 16px; color: #38bdf8; }
+    .modal-group { margin-bottom: 12px; }
+    .modal-group input { width: 100%; font-size: 16px; padding: 10px; }
+    .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
+    .btn-cancel { background: #475569; color: white; }
+    .btn-save { background: #22c55e; color: #052e16; }
   </style>
 </head>
 <body>
@@ -89,9 +108,53 @@
     <div class="card">
       <div class="list-header">
         <div>Okutulanlar <span class="badge" id="countBadge">0</span></div>
-        <button class="btn btn-clear" id="clearAllBtn">Listeyi Temizle</button>
+        <div class="header-actions">
+          <button class="btn btn-bulk" id="openBulkModalBtn">Sonları Taşı</button>
+          <button class="btn btn-clear" id="clearAllBtn">Temizle</button>
+        </div>
       </div>
       <ul id="itemList"></ul>
+    </div>
+  </div>
+
+  <!-- Tekil Düzenleme Penceresi -->
+  <div class="modal-overlay" id="editModal">
+    <div class="modal-box">
+      <h3>Kaydı Düzenle</h3>
+      <div class="modal-group">
+        <label>REYON / RAF KODU</label>
+        <input type="text" id="editReyonInput" />
+      </div>
+      <div class="modal-group">
+        <label>BARKOD NUMARASI</label>
+        <input type="text" id="editBarcodeInput" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-cancel" id="cancelEditBtn">İptal</button>
+        <button class="btn btn-save" id="saveEditBtn">Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toplu Reyon Taşıma Penceresi -->
+  <div class="modal-overlay" id="bulkModal">
+    <div class="modal-box">
+      <h3>Yanlış Reyonları Toplu Taşı</h3>
+      <p style="font-size: 12px; color: #94a3b8; margin-top: 0;">
+        Reyon değiştirmeyi unutup okuttuğunuz son ürünleri tek seferde yeni reyona aktarın.
+      </p>
+      <div class="modal-group">
+        <label>SON KAÇ ÜRÜN TAŞINSIN?</label>
+        <input type="number" id="bulkCountInput" min="1" value="5" />
+      </div>
+      <div class="modal-group">
+        <label>YENİ REYON KODU (Örn: AG1-5)</label>
+        <input type="text" id="bulkNewReyonInput" placeholder="AG1-5" />
+      </div>
+      <div class="modal-actions">
+        <button class="btn btn-cancel" id="cancelBulkBtn">İptal</button>
+        <button class="btn btn-save" id="saveBulkBtn">Toplu Güncelle</button>
+      </div>
     </div>
   </div>
 
@@ -101,6 +164,7 @@
     let isScanning = false;
     let lastScannedCode = "";
     let lastScannedTime = 0;
+    let editingIndex = -1;
 
     const reyonInput = document.getElementById("reyonInput");
     const micBtn = document.getElementById("micBtn");
@@ -182,10 +246,81 @@
         const li = document.createElement("li");
         li.innerHTML =
           '<div class="item-info"><span>[' + item.reyon + ']</span>' + item.barcode + '</div>' +
-          '<button class="btn-del" onclick="deleteItem(' + realIndex + ')">Sil</button>';
+          '<div class="item-actions">' +
+            '<button class="btn-edit" onclick="openEditModal(' + realIndex + ')">Düzenle</button>' +
+            '<button class="btn-del" onclick="deleteItem(' + realIndex + ')">Sil</button>' +
+          '</div>';
         itemList.appendChild(li);
       });
     }
+
+    const editModal = document.getElementById("editModal");
+    const editReyonInput = document.getElementById("editReyonInput");
+    const editBarcodeInput = document.getElementById("editBarcodeInput");
+
+    window.openEditModal = function(index) {
+      editingIndex = index;
+      editReyonInput.value = scannedItems[index].reyon;
+      editBarcodeInput.value = scannedItems[index].barcode;
+      editModal.style.display = "flex";
+    };
+
+    document.getElementById("cancelEditBtn").addEventListener("click", () => {
+      editModal.style.display = "none";
+      editingIndex = -1;
+    });
+
+    document.getElementById("saveEditBtn").addEventListener("click", () => {
+      if (editingIndex > -1) {
+        const newReyon = editReyonInput.value.toUpperCase().replace(/\s+/g, "");
+        const newBarcode = editBarcodeInput.value.trim();
+        if (!newReyon || !newBarcode) {
+          alert("Reyon ve barkod boş bırakılamaz.");
+          return;
+        }
+        scannedItems[editingIndex] = { reyon: newReyon, barcode: newBarcode };
+        saveAndRender();
+      }
+      editModal.style.display = "none";
+      editingIndex = -1;
+    });
+
+    const bulkModal = document.getElementById("bulkModal");
+    const bulkCountInput = document.getElementById("bulkCountInput");
+    const bulkNewReyonInput = document.getElementById("bulkNewReyonInput");
+
+    document.getElementById("openBulkModalBtn").addEventListener("click", () => {
+      if (scannedItems.length === 0) {
+        alert("Listede taşınacak ürün yok.");
+        return;
+      }
+      bulkCountInput.max = scannedItems.length;
+      bulkCountInput.value = Math.min(5, scannedItems.length);
+      bulkNewReyonInput.value = reyonInput.value || "";
+      bulkModal.style.display = "flex";
+    });
+
+    document.getElementById("cancelBulkBtn").addEventListener("click", () => {
+      bulkModal.style.display = "none";
+    });
+
+    document.getElementById("saveBulkBtn").addEventListener("click", () => {
+      const count = parseInt(bulkCountInput.value, 10);
+      const targetReyon = bulkNewReyonInput.value.toUpperCase().replace(/\s+/g, "");
+      if (!count || count < 1 || !targetReyon) {
+        alert("Lütfen geçerli bir adet ve reyon kodu girin.");
+        return;
+      }
+      const startIndex = Math.max(0, scannedItems.length - count);
+      for (let i = startIndex; i < scannedItems.length; i++) {
+        scannedItems[i].reyon = targetReyon;
+      }
+      reyonInput.value = targetReyon;
+      localStorage.setItem("aktif_reyon", targetReyon);
+      saveAndRender();
+      bulkModal.style.display = "none";
+      scanStatus.textContent = "Son " + (scannedItems.length - startIndex) + " ürün " + targetReyon + " reyonuna taşındı.";
+    });
 
     window.deleteItem = function(index) {
       scannedItems.splice(index, 1);
