@@ -27,14 +27,18 @@
       transition: transform 0.1s, opacity 0.2s;
     }
     .btn:active { transform: scale(0.97); }
-    .btn-mic { background: #ef4444; color: white; min-width: 54px; font-size: 20px; }
-    .btn-mic.listening { background: #22c55e; animation: pulse 1.2s infinite; }
+    
+    .btn-mic-reyon { background: #10b981; color: #052e16; min-width: 90px; font-size: 14px; }
+    .btn-mic-reyon.listening { background: #22c55e; color: white; animation: pulse 1.2s infinite; }
+
+    .btn-mic-cmd { background: #6366f1; color: white; width: 100%; font-size: 15px; padding: 13px; }
+    .btn-mic-cmd.listening { background: #ec4899; animation: pulse 1.2s infinite; }
     
     @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.6; } 100% { opacity: 1; } }
     
     .voice-hints {
       margin-top: 8px; padding: 8px 10px; background: #0f172a; border-radius: 6px;
-      font-size: 11px; color: #94a3b8; line-height: 1.5; border-left: 3px solid #38bdf8;
+      font-size: 11px; color: #94a3b8; line-height: 1.5; border-left: 3px solid #6366f1;
     }
     .voice-hints strong { color: #e2e8f0; }
 
@@ -117,20 +121,14 @@
   <div class="container">
     <h1>Mağaza Raf & Etiket Sistemi</h1>
 
+    <!-- 1. KART: SADECE REYON (SHELF) GİRİŞİ -->
     <div class="card">
-      <label for="reyonInput">AKTİF REYON / SESLİ ASİSTAN</label>
+      <label for="reyonInput">1. AKTİF REYON / SHELF KODU (Örn: AG7-5)</label>
       <div class="reyon-row">
         <input type="text" id="reyonInput" placeholder="AG7-5" />
-        <button type="button" class="btn btn-mic" id="micBtn" title="Sesli Komut Ver">🎤</button>
+        <button type="button" class="btn btn-mic-reyon" id="micReyonBtn" title="Sadece Reyon Kodu Söyle">🎤 Reyon</button>
       </div>
-      <div class="status" id="voiceStatus">Mikrofona basıp reyon veya akıllı komut söyleyin</div>
-      <div class="voice-hints">
-        <strong>Örnek Sesli Komutlar:</strong><br/>
-        • Reyon değiştir: <em>"AG7 tire 5"</em><br/>
-        • Barkoddan sonrasını taşı: <em>"6789'dan sonrasını AG7 tire 1'e taşı"</em><br/>
-        • Adetle taşı: <em>"Son 4 ürünü AG1 tire 5 yap"</em><br/>
-        • Etiket adedi / Geri al: <em>"Son ürüne 3 etiket"</em> veya <em>"Son okutulanı sil"</em>
-      </div>
+      <div class="status" id="reyonVoiceStatus">Sadece reyon söylemek için yeşil mikrofona basın (Örn: "AG7 tire 5")</div>
 
       <div class="qty-bar">
         <span>Varsayılan Etiket Adedi:</span>
@@ -147,6 +145,7 @@
       </label>
     </div>
 
+    <!-- 2. KART: KAMERA OKUYUCU -->
     <div class="card">
       <div id="reader"></div>
       <div class="cam-controls">
@@ -156,6 +155,20 @@
       <div class="status" id="scanStatus">Kamera hazır</div>
     </div>
 
+    <!-- 3. KART: AYRI SESLİ ASİSTAN (LİSTE DÜZENLEME KOMUTLARI) -->
+    <div class="card">
+      <label>2. SESLİ DÜZENLEME ASİSTANI (LİSTE İŞLEMLERİ)</label>
+      <button type="button" class="btn btn-mic-cmd" id="micCmdBtn">🎙️ Sesli Komut Ver (Taşı / Sil / Etiket)</button>
+      <div class="status" id="cmdVoiceStatus">Listeyi düzenlemek için mor butona basıp komut verin</div>
+      <div class="voice-hints">
+        <strong>Bu Butonda Geçerli Komutlar (Reyon kutusunu bozmaz):</strong><br/>
+        • Barkoddan sonrasını taşı: <em>"6789'dan sonrasını AG7 tire 1'e taşı"</em><br/>
+        • Adetle taşı: <em>"Son 4 ürünü AG1 tire 5 yap"</em><br/>
+        • Etiket adedi / Geri al: <em>"Son ürüne 3 etiket"</em> veya <em>"Son okutulanı sil"</em>
+      </div>
+    </div>
+
+    <!-- 4. KART: DOSYA ÇIKTILARI -->
     <div class="card">
       <label>DOSYA ÇIKTILARI AL</label>
       <div class="export-grid">
@@ -164,6 +177,7 @@
       </div>
     </div>
 
+    <!-- 5. KART: OKUTULAN LİSTE -->
     <div class="card">
       <div class="list-header">
         <div>Okutulanlar <span class="badge" id="countBadge">0</span></div>
@@ -272,10 +286,13 @@
     let isPausedForQty = false;
     let recognition = null;
     let isListening = false;
+    let activeVoiceMode = "reyon"; // "reyon" veya "command"
 
     const reyonInput = document.getElementById("reyonInput");
-    const micBtn = document.getElementById("micBtn");
-    const voiceStatus = document.getElementById("voiceStatus");
+    const micReyonBtn = document.getElementById("micReyonBtn");
+    const micCmdBtn = document.getElementById("micCmdBtn");
+    const reyonVoiceStatus = document.getElementById("reyonVoiceStatus");
+    const cmdVoiceStatus = document.getElementById("cmdVoiceStatus");
     const scanStatus = document.getElementById("scanStatus");
     const itemList = document.getElementById("itemList");
     const countBadge = document.getElementById("countBadge");
@@ -319,25 +336,42 @@
         .replace(/[^A-Z0-9-]/g, "");
     }
 
-    function processVoiceCommand(transcript) {
+    // MOD 1: SADECE REYON DEĞİŞTİRME (ASLA LİSTE KOMUTU ÇALIŞTIRMAZ)
+    function handleReyonVoice(transcript) {
+      const cleanReyon = normalizeReyonText(transcript);
+      if (cleanReyon) {
+        reyonInput.value = cleanReyon;
+        localStorage.setItem("aktif_reyon", cleanReyon);
+        reyonVoiceStatus.textContent = "Aktif reyon güncellendi: " + cleanReyon;
+        playBeep(950, 0.12);
+      } else {
+        reyonVoiceStatus.textContent = "Reyon kodu anlaşılamadı: " + transcript;
+        playBeep(450, 0.2);
+      }
+    }
+
+    // MOD 2: SADECE LİSTE DÜZENLEME KOMUTLARI (ASLA REYON KUTUSUNA RASTGELE YAZI YAZMAZ)
+    function handleCommandVoice(transcript) {
       const upper = transcript.toLocaleUpperCase("tr-TR").trim();
 
+      // 1. Son okutulanı sil
       if ((upper.includes("SON") || upper.includes("GERİ")) && (upper.includes("SİL") || upper.includes("AL") || upper.includes("İPTAL"))) {
         if (scannedItems.length === 0) {
-          voiceStatus.textContent = "Silinecek kayıt bulunamadı.";
+          cmdVoiceStatus.textContent = "Silinecek kayıt bulunamadı.";
           return;
         }
         const removed = scannedItems.pop();
         saveAndRender();
         playBeep(600, 0.18);
-        voiceStatus.textContent = "Silindi: " + removed.barcode + " (" + removed.reyon + ")";
+        cmdVoiceStatus.textContent = "Silindi: " + removed.barcode + " (" + removed.reyon + ")";
         return;
       }
 
+      // 2. Son ürüne X etiket
       const qtyMatch = upper.match(/SON.*?(?:ÜRÜN|BARKOD)?.*?(\d+)\s*(?:ETİKET|ADET)/);
       if (qtyMatch) {
         if (scannedItems.length === 0) {
-          voiceStatus.textContent = "Listede ürün yok.";
+          cmdVoiceStatus.textContent = "Listede ürün yok.";
           return;
         }
         const newQty = Math.max(1, parseInt(qtyMatch[1], 10));
@@ -345,16 +379,17 @@
         lastItem.qty = newQty;
         saveAndRender();
         playBeep(1100, 0.15);
-        voiceStatus.textContent = "Güncellendi: " + lastItem.barcode + " -> " + newQty + " etiket";
+        cmdVoiceStatus.textContent = "Güncellendi: " + lastItem.barcode + " -> " + newQty + " etiket";
         return;
       }
 
+      // 3. "6789'dan sonrasını AG7-1'e taşı"
       const afterMatch = upper.match(/(\d{3,})\s*(?:İLE BİTEN|BARKODUNDAN|DEN|DAN|TEN|TAN|['’]DEN|['’]DAN|['’]TEN|['’]TAN)?\s*SONRA(?:SINI|KI|KİNİ|KİLERİ)?\s+(.+?)\s*(?:TAŞI|AKTAR|YAP|GÖNDER)/);
       if (afterMatch) {
         const suffix = afterMatch[1];
         const targetReyon = normalizeReyonText(afterMatch[2]);
         if (!targetReyon) {
-          voiceStatus.textContent = "Hedef reyon kodu anlaşılamadı.";
+          cmdVoiceStatus.textContent = "Hedef reyon kodu anlaşılamadı.";
           return;
         }
 
@@ -367,7 +402,7 @@
         }
 
         if (foundIndex === -1) {
-          voiceStatus.textContent = "Sonu " + suffix + " ile biten barkod bulunamadı.";
+          cmdVoiceStatus.textContent = "Sonu " + suffix + " ile biten barkod bulunamadı.";
           playBeep(450, 0.25);
           return;
         }
@@ -381,10 +416,11 @@
         localStorage.setItem("aktif_reyon", targetReyon);
         saveAndRender();
         playBeep(1100, 0.18);
-        voiceStatus.textContent = suffix + " dahil sonrası (" + movedCount + " ürün) -> " + targetReyon + " taşındı!";
+        cmdVoiceStatus.textContent = suffix + " dahil sonrası (" + movedCount + " ürün) -> " + targetReyon + " taşındı!";
         return;
       }
 
+      // 4. "Son 5 ürünü AG1-5 yap / taşı"
       const lastNMatch = upper.match(/SON\s+(\d+)\s*(?:ÜRÜN|ÜRÜNÜ|BARKOD|BARKODU|TANE|TANESİNİ)?\s+(.+?)\s*(?:TAŞI|AKTAR|YAP|GÖNDER)/);
       if (lastNMatch) {
         const count = parseInt(lastNMatch[1], 10);
@@ -398,19 +434,42 @@
           localStorage.setItem("aktif_reyon", targetReyon);
           saveAndRender();
           playBeep(1100, 0.18);
-          voiceStatus.textContent = "Son " + (scannedItems.length - startIndex) + " ürün -> " + targetReyon + " taşındı!";
+          cmdVoiceStatus.textContent = "Son " + (scannedItems.length - startIndex) + " ürün -> " + targetReyon + " taşındı!";
           return;
         }
       }
 
-      const cleanReyon = normalizeReyonText(upper);
-      if (cleanReyon) {
-        reyonInput.value = cleanReyon;
-        localStorage.setItem("aktif_reyon", cleanReyon);
-        voiceStatus.textContent = "Aktif reyon: " + cleanReyon;
-        playBeep(950, 0.12);
-      } else {
-        voiceStatus.textContent = "Komut anlaşılamadı: " + transcript;
+      // Anlaşılmazsa reyona yazmaz, sadece uyarı verir!
+      cmdVoiceStatus.textContent = "Komut anlaşılamadı ('" + transcript + "'). Örn: '6789 dan sonrasını AG7 tire 1 e taşı'";
+      playBeep(450, 0.2);
+    }
+
+    function resetMicButtons() {
+      isListening = false;
+      micReyonBtn.classList.remove("listening");
+      micCmdBtn.classList.remove("listening");
+    }
+
+    function startVoiceCapture(mode) {
+      if (!recognition) return;
+      if (isListening) {
+        try { recognition.stop(); } catch (e) {}
+        resetMicButtons();
+        return;
+      }
+      activeVoiceMode = mode;
+      try {
+        recognition.start();
+        isListening = true;
+        if (mode === "reyon") {
+          micReyonBtn.classList.add("listening");
+          reyonVoiceStatus.textContent = "Dinleniyor... Sadece reyon kodunu söyleyin";
+        } else {
+          micCmdBtn.classList.add("listening");
+          cmdVoiceStatus.textContent = "Dinleniyor... Düzenleme komutunu söyleyin";
+        }
+      } catch (e) {
+        resetMicButtons();
       }
     }
 
@@ -422,40 +481,34 @@
       recognition.interimResults = false;
       recognition.maxAlternatives = 1;
 
-      micBtn.addEventListener("click", () => {
-        if (isListening) {
-          try { recognition.stop(); } catch (e) {}
-          return;
-        }
-        try {
-          recognition.start();
-          isListening = true;
-          micBtn.classList.add("listening");
-          voiceStatus.textContent = "Dinleniyor... Komut veya reyon söyleyin";
-        } catch (e) {
-          isListening = false;
-          micBtn.classList.remove("listening");
-        }
-      });
+      micReyonBtn.addEventListener("click", () => startVoiceCapture("reyon"));
+      micCmdBtn.addEventListener("click", () => startVoiceCapture("command"));
 
       recognition.onresult = (event) => {
         const spoken = event.results[0][0].transcript;
-        processVoiceCommand(spoken);
+        if (activeVoiceMode === "reyon") {
+          handleReyonVoice(spoken);
+        } else {
+          handleCommandVoice(spoken);
+        }
       };
 
       recognition.onerror = (err) => {
-        isListening = false;
-        micBtn.classList.remove("listening");
-        voiceStatus.textContent = "Ses hatası (" + err.error + "), tekrar deneyin.";
+        if (activeVoiceMode === "reyon") {
+          reyonVoiceStatus.textContent = "Ses hatası (" + err.error + "), tekrar deneyin.";
+        } else {
+          cmdVoiceStatus.textContent = "Ses hatası (" + err.error + "), tekrar deneyin.";
+        }
+        resetMicButtons();
       };
 
       recognition.onend = () => {
-        isListening = false;
-        micBtn.classList.remove("listening");
+        resetMicButtons();
       };
     } else {
-      micBtn.disabled = true;
-      voiceStatus.textContent = "Bu tarayıcı sesli komutu desteklemiyor.";
+      micReyonBtn.disabled = true;
+      micCmdBtn.disabled = true;
+      reyonVoiceStatus.textContent = "Bu tarayıcı sesli komutu desteklemiyor.";
     }
 
     function saveAndRender() {
@@ -702,6 +755,7 @@
 
       if (isListening && recognition) {
         try { recognition.stop(); } catch (e) {}
+        resetMicButtons();
       }
 
       if (isScanning) return;
