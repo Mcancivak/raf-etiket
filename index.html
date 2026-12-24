@@ -37,11 +37,11 @@
     .card { background: #1e293b; border-radius: 12px; padding: 12px; margin-bottom: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
     label { font-size: 12px; color: #94a3b8; display: block; margin-bottom: 6px; font-weight: 700; }
     
-    input[type="text"], input[type="number"] {
+    input[type="text"], input[type="number"], input[type="tel"] {
       width: 100%; padding: 11px; font-size: 18px; font-weight: bold; text-transform: uppercase;
       border: 2px solid #334155; border-radius: 8px; background: #0f172a; color: #22c55e; outline: none;
     }
-    input[type="text"]:focus, input[type="number"]:focus { border-color: #38bdf8; }
+    input[type="text"]:focus, input[type="number"]:focus, input[type="tel"]:focus { border-color: #38bdf8; }
     
     .btn {
       border: none; border-radius: 8px; padding: 11px 14px; font-size: 14px; font-weight: 700;
@@ -50,7 +50,7 @@
     }
     .btn:active { transform: scale(0.97); }
 
-    /* Kompakt Kamera Alanı (Yarı Yarıya Küçültülmüş Yükseklik) */
+    /* Kompakt Kamera Alanı */
     .cam-tap-wrapper {
       position: relative;
       width: 100%;
@@ -85,6 +85,28 @@
     .btn-cam-stop { background: #475569; color: white; flex: 1; }
     
     .status { font-size: 13px; text-align: center; margin-top: 6px; color: #cbd5e1; min-height: 18px; font-weight: 600; }
+
+    /* Tek Satır Kompakt Elle Barkod Girişi */
+    .manual-row {
+      display: flex;
+      gap: 6px;
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid #334155;
+    }
+    .manual-row input {
+      flex: 1;
+      padding: 9px 10px;
+      font-size: 15px;
+      color: #f8fafc;
+    }
+    .btn-manual-add {
+      background: #22c55e;
+      color: #052e16;
+      padding: 9px 14px;
+      font-size: 14px;
+      flex-shrink: 0;
+    }
     
     .export-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .btn-shelf { background: #10b981; color: #052e16; }
@@ -143,7 +165,7 @@
       <input type="text" id="reyonInput" placeholder="AG7-5" />
     </div>
 
-    <!-- 2. KART: KOMPAKT KESİNTİSİZ KAMERA (DOKUNUNCA ADET ARTAR) -->
+    <!-- 2. KART: KOMPAKT KAMERA & ELLE BARKOD GİRİŞİ -->
     <div class="card">
       <div class="cam-tap-wrapper" id="camTapArea">
         <div id="reader"></div>
@@ -153,6 +175,12 @@
         <button type="button" class="btn btn-cam-stop" id="stopCamBtn">Durdur</button>
       </div>
       <div class="status" id="scanStatus">Kamera hazır</div>
+
+      <!-- Tek Satır Elle Barkod Girişi -->
+      <div class="manual-row">
+        <input type="tel" id="manualBarcodeInput" inputmode="numeric" placeholder="Okumayan barkodu yaz..." />
+        <button type="button" class="btn btn-manual-add" id="manualAddBtn">Ekle</button>
+      </div>
     </div>
 
     <!-- 3. KART: DOSYA ÇIKTILARI -->
@@ -164,7 +192,7 @@
       </div>
     </div>
 
-    <!-- 4. KART: OKUTULAN LİSTE (GİZLE / GÖSTER DESTEKLİ) -->
+    <!-- 4. KART: OKUTULAN LİSTE -->
     <div class="card">
       <div class="list-header">
         <div>Okutulanlar <span class="badge" id="countBadge">0</span></div>
@@ -217,7 +245,6 @@
   </div>
 
   <script>
-    // Tek Dosyada Tam Ekran Uygulama (PWA Manifest) Oluşturucu
     (function setupPWA() {
       try {
         const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
@@ -265,6 +292,7 @@
     const itemList = document.getElementById("itemList");
     const countBadge = document.getElementById("countBadge");
     const toggleListBtn = document.getElementById("toggleListBtn");
+    const manualBarcodeInput = document.getElementById("manualBarcodeInput");
 
     reyonInput.value = localStorage.getItem("aktif_reyon") || "";
     reyonInput.addEventListener("input", () => {
@@ -272,14 +300,12 @@
       localStorage.setItem("aktif_reyon", reyonInput.value);
     });
 
-    // Liste Gizle / Göster Butonu
     toggleListBtn.addEventListener("click", () => {
       isListHidden = !isListHidden;
       itemList.style.display = isListHidden ? "none" : "block";
       toggleListBtn.textContent = isListHidden ? "Göster" : "Gizle";
     });
 
-    // Kalıcı Ses Motoru
     function unlockAudio() {
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -313,7 +339,54 @@
       } catch (e) {}
     }
 
-    // Kameraya dokununca etiket adedini artır (Sayfa kaydırmayı engellemeden)
+    // Ortak Barkod Ekleme Fonksiyonu (Kamera ve Elle Giriş İçin)
+    function addBarcodeEntry(code, isManual = false) {
+      const currentReyon = reyonInput.value.trim();
+      if (!currentReyon) {
+        alert("Lütfen önce SHELF KODU girin (Örn: AG7-5)");
+        reyonInput.focus();
+        return false;
+      }
+
+      const cleanCode = code.trim();
+      if (!cleanCode) return false;
+
+      const isDuplicate = scannedItems.some(
+        (x) => x.reyon === currentReyon && x.barcode === cleanCode
+      );
+      if (isDuplicate) {
+        scanStatus.textContent = "Uyarı - Bu rafta zaten kayıtlı: " + cleanCode;
+        return false;
+      }
+
+      scannedItems.push({ reyon: currentReyon, barcode: cleanCode, qty: 1 });
+      playBeep(950, 0.14);
+      if (navigator.vibrate) navigator.vibrate(100);
+
+      scanStatus.textContent = (isManual ? "Elle Eklendi: " : "Eklendi: ") + currentReyon + " -> " + cleanCode + " (1 etiket)";
+      saveAndRender();
+      return true;
+    }
+
+    // Elle Barkod Ekleme Butonu ve Enter Tuşu
+    function handleManualAdd() {
+      unlockAudio();
+      const val = manualBarcodeInput.value;
+      if (!val.trim()) return;
+      if (addBarcodeEntry(val, true)) {
+        manualBarcodeInput.value = "";
+      }
+    }
+
+    document.getElementById("manualAddBtn").addEventListener("click", handleManualAdd);
+    manualBarcodeInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        handleManualAdd();
+      }
+    });
+
+    // Kameraya dokununca etiket adedini artır
     let touchStartY = 0;
     const camTapArea = document.getElementById("camTapArea");
 
@@ -461,28 +534,10 @@
 
     function onBarcodeDetected(decodedText) {
       const now = Date.now();
-      const currentReyon = reyonInput.value.trim();
-      if (!currentReyon) return;
-
       if (decodedText === lastScannedCode && now - lastScannedTime < 1500) return;
-
-      const isDuplicate = scannedItems.some(
-        (x) => x.reyon === currentReyon && x.barcode === decodedText
-      );
-      if (isDuplicate) {
-        scanStatus.textContent = "Uyarı - Bu rafta zaten kayıtlı: " + decodedText;
-        return;
-      }
-
       lastScannedCode = decodedText;
       lastScannedTime = now;
-
-      scannedItems.push({ reyon: currentReyon, barcode: decodedText, qty: 1 });
-      playBeep(950, 0.14);
-      if (navigator.vibrate) navigator.vibrate(100);
-
-      scanStatus.textContent = "Eklendi: " + currentReyon + " -> " + decodedText + " (1 etiket)";
-      saveAndRender();
+      addBarcodeEntry(decodedText, false);
     }
 
     async function lockSteadyCameraFocus() {
