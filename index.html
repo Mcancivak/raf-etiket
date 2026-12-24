@@ -3,20 +3,19 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <title>Mağaza Raf & Etiket Okuyucu</title>
+  <title>ETİKET YAZDIR</title>
   <script src="https://unpkg.com/html5-qrcode"></script>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
     body { margin: 0; padding: 14px; background: #0f172a; color: #f8fafc; }
     .container { max-width: 500px; margin: 0 auto; }
-    h1 { font-size: 18px; text-align: center; margin: 0 0 12px; color: #38bdf8; }
+    h1 { font-size: 20px; text-align: center; margin: 0 0 12px; color: #38bdf8; letter-spacing: 0.5px; }
     
     .card { background: #1e293b; border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
-    label { font-size: 12px; color: #94a3b8; display: block; margin-bottom: 6px; font-weight: 600; }
+    label { font-size: 12px; color: #94a3b8; display: block; margin-bottom: 6px; font-weight: 700; }
     
-    .reyon-row { display: flex; gap: 8px; }
     input[type="text"], input[type="number"] {
-      flex: 1; padding: 12px; font-size: 18px; font-weight: bold; text-transform: uppercase;
+      width: 100%; padding: 12px; font-size: 18px; font-weight: bold; text-transform: uppercase;
       border: 2px solid #334155; border-radius: 8px; background: #0f172a; color: #22c55e; outline: none;
     }
     input[type="text"]:focus, input[type="number"]:focus { border-color: #38bdf8; }
@@ -27,57 +26,37 @@
       transition: transform 0.1s, opacity 0.2s;
     }
     .btn:active { transform: scale(0.97); }
-    
-    .btn-mic-reyon { background: #10b981; color: #052e16; min-width: 90px; font-size: 14px; }
-    .btn-mic-reyon.listening { background: #22c55e; color: white; animation: pulse 1.2s infinite; }
 
-    .btn-mic-cmd { background: #6366f1; color: white; width: 100%; font-size: 15px; padding: 13px; }
-    .btn-mic-cmd.listening { background: #ec4899; animation: pulse 1.2s infinite; }
-    
-    @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.6; } 100% { opacity: 1; } }
-    
-    .voice-hints {
-      margin-top: 8px; padding: 8px 10px; background: #0f172a; border-radius: 6px;
-      font-size: 11px; color: #94a3b8; line-height: 1.5; border-left: 3px solid #6366f1;
+    .cam-tap-wrapper {
+      position: relative; width: 100%; min-height: 210px; border-radius: 10px;
+      overflow: hidden; background: #000; cursor: pointer; user-select: none;
+      -webkit-tap-highlight-color: transparent;
     }
-    .voice-hints strong { color: #e2e8f0; }
-
-    .qty-bar {
-      display: flex; align-items: center; justify-content: space-between;
-      margin-top: 10px; padding-top: 10px; border-top: 1px solid #334155; gap: 8px;
-    }
-    .qty-bar span { font-size: 12px; color: #cbd5e1; font-weight: 600; }
-    .qty-presets { display: flex; gap: 5px; }
-    .btn-qty-preset {
-      background: #0f172a; color: #f8fafc; border: 1px solid #334155;
-      border-radius: 6px; padding: 6px 10px; font-size: 13px; font-weight: 700; cursor: pointer;
-    }
-    .btn-qty-preset.active { background: #f59e0b; color: #451a03; border-color: #f59e0b; }
-    .qty-toggle-label {
-      display: flex; align-items: center; gap: 6px; font-size: 12px; color: #f59e0b;
-      margin-top: 8px; cursor: pointer; font-weight: 600;
-    }
-    .qty-toggle-label input { width: 16px; height: 16px; accent-color: #f59e0b; }
-
-    #reader { width: 100%; min-height: 200px; border-radius: 10px; overflow: hidden; background: #000; }
+    #reader { width: 100%; min-height: 210px; }
     #reader video { object-fit: cover; }
+
+    .tap-hint-bar {
+      margin-top: 8px; padding: 8px 10px; background: #0f172a; border-radius: 8px;
+      text-align: center; font-size: 13px; font-weight: 700; color: #f59e0b;
+      border: 1px dashed #f59e0b; cursor: pointer; user-select: none;
+    }
+    .tap-hint-bar:active { background: #1e293b; }
+
     .cam-controls { display: flex; gap: 8px; margin-top: 10px; }
     .btn-cam-start { background: #0284c7; color: white; flex: 1; }
     .btn-cam-stop { background: #475569; color: white; flex: 1; }
     
-    .status { font-size: 13px; text-align: center; margin-top: 8px; color: #cbd5e1; min-height: 18px; font-weight: 500; }
+    .status { font-size: 13px; text-align: center; margin-top: 8px; color: #cbd5e1; min-height: 18px; font-weight: 600; }
     
     .export-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .btn-shelf { background: #10b981; color: #052e16; }
     .btn-etiket { background: #f59e0b; color: #451a03; }
     
-    .list-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; flex-wrap: wrap; gap: 6px; }
+    .list-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
     .badge { background: #334155; padding: 3px 8px; border-radius: 99px; font-size: 12px; }
-    .header-actions { display: flex; gap: 6px; }
-    .btn-bulk { background: #3b82f6; color: white; padding: 5px 10px; font-size: 12px; }
     .btn-clear { background: transparent; color: #f87171; border: 1px solid #f87171; padding: 4px 8px; font-size: 12px; }
     
-    ul { list-style: none; padding: 0; margin: 0; max-height: 300px; overflow-y: auto; }
+    ul { list-style: none; padding: 0; margin: 0; max-height: 320px; overflow-y: auto; }
     li {
       display: flex; justify-content: space-between; align-items: center;
       padding: 8px 10px; background: #0f172a; border-radius: 6px; margin-bottom: 6px; font-size: 14px;
@@ -108,46 +87,26 @@
     .modal-actions { display: flex; gap: 8px; justify-content: flex-end; margin-top: 14px; }
     .btn-cancel { background: #475569; color: white; }
     .btn-save { background: #22c55e; color: #052e16; }
-
-    .quick-qty-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
-    .btn-quick-num {
-      background: #0f172a; color: #f59e0b; border: 2px solid #f59e0b;
-      padding: 12px 0; font-size: 18px; font-weight: 800; border-radius: 8px; cursor: pointer;
-    }
-    .btn-quick-num:active { background: #f59e0b; color: #451a03; }
   </style>
 </head>
 <body>
   <div class="container">
-    <h1>Mağaza Raf & Etiket Sistemi</h1>
+    <h1>ETİKET YAZDIR</h1>
 
-    <!-- 1. KART: SADECE REYON (SHELF) GİRİŞİ -->
+    <!-- 1. KART: SHELF KODU -->
     <div class="card">
-      <label for="reyonInput">1. AKTİF REYON / SHELF KODU (Örn: AG7-5)</label>
-      <div class="reyon-row">
-        <input type="text" id="reyonInput" placeholder="AG7-5" />
-        <button type="button" class="btn btn-mic-reyon" id="micReyonBtn" title="Sadece Reyon Kodu Söyle">🎤 Reyon</button>
-      </div>
-      <div class="status" id="reyonVoiceStatus">Sadece reyon söylemek için yeşil mikrofona basın (Örn: "AG7 tire 5")</div>
-
-      <div class="qty-bar">
-        <span>Varsayılan Etiket Adedi:</span>
-        <div class="qty-presets" id="defaultQtyGroup">
-          <button type="button" class="btn-qty-preset active" data-qty="1">1</button>
-          <button type="button" class="btn-qty-preset" data-qty="2">2</button>
-          <button type="button" class="btn-qty-preset" data-qty="3">3</button>
-          <button type="button" class="btn-qty-preset" data-qty="5">5</button>
-        </div>
-      </div>
-      <label class="qty-toggle-label">
-        <input type="checkbox" id="askQtyCheckbox" checked />
-        Her okutmada "Kaç etiket?" diye sor
-      </label>
+      <label for="reyonInput">SHELF KODU</label>
+      <input type="text" id="reyonInput" placeholder="AG7-5" />
     </div>
 
-    <!-- 2. KART: KAMERA OKUYUCU -->
+    <!-- 2. KART: KESİNTİSİZ KAMERA & DOKUNARAK ADET ARTIRMA -->
     <div class="card">
-      <div id="reader"></div>
+      <div class="cam-tap-wrapper" id="camTapArea" title="Son ürünün etiket adedini artırmak için dokunun">
+        <div id="reader"></div>
+      </div>
+      <div class="tap-hint-bar" id="tapHintBar">
+        👆 Etiket adedini artırmak için kameraya dokunun
+      </div>
       <div class="cam-controls">
         <button type="button" class="btn btn-cam-start" id="startCamBtn">Kamerayı Aç</button>
         <button type="button" class="btn btn-cam-stop" id="stopCamBtn">Durdur</button>
@@ -155,20 +114,7 @@
       <div class="status" id="scanStatus">Kamera hazır</div>
     </div>
 
-    <!-- 3. KART: AYRI SESLİ ASİSTAN (LİSTE DÜZENLEME KOMUTLARI) -->
-    <div class="card">
-      <label>2. SESLİ DÜZENLEME ASİSTANI (LİSTE İŞLEMLERİ)</label>
-      <button type="button" class="btn btn-mic-cmd" id="micCmdBtn">🎙️ Sesli Komut Ver (Taşı / Sil / Etiket)</button>
-      <div class="status" id="cmdVoiceStatus">Listeyi düzenlemek için mor butona basıp komut verin</div>
-      <div class="voice-hints">
-        <strong>Bu Butonda Geçerli Komutlar (Reyon kutusunu bozmaz):</strong><br/>
-        • Barkoddan sonrasını taşı: <em>"6789'dan sonrasını AG7 tire 1'e taşı"</em><br/>
-        • Adetle taşı: <em>"Son 4 ürünü AG1 tire 5 yap"</em><br/>
-        • Etiket adedi / Geri al: <em>"Son ürüne 3 etiket"</em> veya <em>"Son okutulanı sil"</em>
-      </div>
-    </div>
-
-    <!-- 4. KART: DOSYA ÇIKTILARI -->
+    <!-- 3. KART: DOSYA ÇIKTILARI -->
     <div class="card">
       <label>DOSYA ÇIKTILARI AL</label>
       <div class="export-grid">
@@ -177,38 +123,13 @@
       </div>
     </div>
 
-    <!-- 5. KART: OKUTULAN LİSTE -->
+    <!-- 4. KART: OKUTULAN LİSTE -->
     <div class="card">
       <div class="list-header">
         <div>Okutulanlar <span class="badge" id="countBadge">0</span></div>
-        <div class="header-actions">
-          <button type="button" class="btn btn-bulk" id="openBulkModalBtn">Sonları Taşı</button>
-          <button type="button" class="btn btn-clear" id="clearAllBtn">Temizle</button>
-        </div>
+        <button type="button" class="btn btn-clear" id="clearAllBtn">Temizle</button>
       </div>
       <ul id="itemList"></ul>
-    </div>
-  </div>
-
-  <!-- Okutma Sonrası Kaç Etiket Penceresi -->
-  <div class="modal-overlay" id="qtyModal">
-    <div class="modal-box">
-      <h3 style="color: #f59e0b;">Kaç Adet Etiket Basılacak?</h3>
-      <div id="qtyModalInfo" style="font-size: 13px; color: #cbd5e1; margin-bottom: 12px;"></div>
-      <div class="quick-qty-grid">
-        <button type="button" class="btn-quick-num" data-val="1">1</button>
-        <button type="button" class="btn-quick-num" data-val="2">2</button>
-        <button type="button" class="btn-quick-num" data-val="3">3</button>
-        <button type="button" class="btn-quick-num" data-val="4">4</button>
-      </div>
-      <div class="modal-group">
-        <label>VEYA ÖZEL ADET GİRİN</label>
-        <input type="number" id="customQtyInput" min="1" value="1" />
-      </div>
-      <div class="modal-actions">
-        <button type="button" class="btn btn-cancel" id="cancelQtyBtn">İptal (Ekleme)</button>
-        <button type="button" class="btn btn-save" id="confirmQtyBtn">Onayla</button>
-      </div>
     </div>
   </div>
 
@@ -217,7 +138,7 @@
     <div class="modal-box">
       <h3>Kaydı Düzenle</h3>
       <div class="modal-group">
-        <label>REYON / RAF KODU</label>
+        <label>SHELF KODU</label>
         <input type="text" id="editReyonInput" />
       </div>
       <div class="modal-group">
@@ -241,34 +162,12 @@
       <h3 style="color: #0ea5e9;">Bu Üründen Sonrasını Taşı</h3>
       <p id="fromHereInfo" style="font-size: 12px; color: #cbd5e1; margin-top: 0;"></p>
       <div class="modal-group">
-        <label>YENİ REYON KODU (Örn: AG7-1)</label>
+        <label>YENİ SHELF KODU (Örn: AG7-1)</label>
         <input type="text" id="fromHereReyonInput" placeholder="AG7-1" />
       </div>
       <div class="modal-actions">
         <button type="button" class="btn btn-cancel" id="cancelFromHereBtn">İptal</button>
         <button type="button" class="btn btn-save" id="saveFromHereBtn">Hepsini Taşı</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- Toplu Reyon Taşıma Penceresi -->
-  <div class="modal-overlay" id="bulkModal">
-    <div class="modal-box">
-      <h3>Yanlış Reyonları Toplu Taşı</h3>
-      <p style="font-size: 12px; color: #94a3b8; margin-top: 0;">
-        Reyon değiştirmeyi unutup okuttuğunuz son ürünleri tek seferde yeni reyona aktarın.
-      </p>
-      <div class="modal-group">
-        <label>SON KAÇ ÜRÜN TAŞINSIN?</label>
-        <input type="number" id="bulkCountInput" min="1" value="5" />
-      </div>
-      <div class="modal-group">
-        <label>YENİ REYON KODU (Örn: AG1-5)</label>
-        <input type="text" id="bulkNewReyonInput" placeholder="AG1-5" />
-      </div>
-      <div class="modal-actions">
-        <button type="button" class="btn btn-cancel" id="cancelBulkBtn">İptal</button>
-        <button type="button" class="btn btn-save" id="saveBulkBtn">Toplu Güncelle</button>
       </div>
     </div>
   </div>
@@ -281,35 +180,17 @@
     let lastScannedTime = 0;
     let editingIndex = -1;
     let fromHereIndex = -1;
-    let defaultQty = 1;
-    let pendingScan = null;
-    let isPausedForQty = false;
-    let recognition = null;
-    let isListening = false;
-    let activeVoiceMode = "reyon"; // "reyon" veya "command"
 
     const reyonInput = document.getElementById("reyonInput");
-    const micReyonBtn = document.getElementById("micReyonBtn");
-    const micCmdBtn = document.getElementById("micCmdBtn");
-    const reyonVoiceStatus = document.getElementById("reyonVoiceStatus");
-    const cmdVoiceStatus = document.getElementById("cmdVoiceStatus");
     const scanStatus = document.getElementById("scanStatus");
+    const tapHintBar = document.getElementById("tapHintBar");
     const itemList = document.getElementById("itemList");
     const countBadge = document.getElementById("countBadge");
-    const askQtyCheckbox = document.getElementById("askQtyCheckbox");
 
     reyonInput.value = localStorage.getItem("aktif_reyon") || "";
     reyonInput.addEventListener("input", () => {
       reyonInput.value = reyonInput.value.toUpperCase().replace(/\s+/g, "");
       localStorage.setItem("aktif_reyon", reyonInput.value);
-    });
-
-    document.querySelectorAll(".btn-qty-preset").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        document.querySelectorAll(".btn-qty-preset").forEach((b) => b.classList.remove("active"));
-        btn.classList.add("active");
-        defaultQty = parseInt(btn.getAttribute("data-qty"), 10) || 1;
-      });
     });
 
     function playBeep(freq = 950, duration = 0.12) {
@@ -327,194 +208,32 @@
       } catch (e) {}
     }
 
-    function normalizeReyonText(raw) {
-      return raw
-        .toUpperCase()
-        .replace(/TİRE|EKSİ|ÇİZGİ/g, "-")
-        .replace(/['’]?(A|E|YE|YA|İ|I|Ü|U|Ö|O|NİN|NIN|NUN|NÜN)?\s*$/g, "")
-        .replace(/\s+/g, "")
-        .replace(/[^A-Z0-9-]/g, "");
-    }
-
-    // MOD 1: SADECE REYON DEĞİŞTİRME (ASLA LİSTE KOMUTU ÇALIŞTIRMAZ)
-    function handleReyonVoice(transcript) {
-      const cleanReyon = normalizeReyonText(transcript);
-      if (cleanReyon) {
-        reyonInput.value = cleanReyon;
-        localStorage.setItem("aktif_reyon", cleanReyon);
-        reyonVoiceStatus.textContent = "Aktif reyon güncellendi: " + cleanReyon;
-        playBeep(950, 0.12);
-      } else {
-        reyonVoiceStatus.textContent = "Reyon kodu anlaşılamadı: " + transcript;
-        playBeep(450, 0.2);
-      }
-    }
-
-    // MOD 2: SADECE LİSTE DÜZENLEME KOMUTLARI (ASLA REYON KUTUSUNA RASTGELE YAZI YAZMAZ)
-    function handleCommandVoice(transcript) {
-      const upper = transcript.toLocaleUpperCase("tr-TR").trim();
-
-      // 1. Son okutulanı sil
-      if ((upper.includes("SON") || upper.includes("GERİ")) && (upper.includes("SİL") || upper.includes("AL") || upper.includes("İPTAL"))) {
-        if (scannedItems.length === 0) {
-          cmdVoiceStatus.textContent = "Silinecek kayıt bulunamadı.";
-          return;
-        }
-        const removed = scannedItems.pop();
-        saveAndRender();
-        playBeep(600, 0.18);
-        cmdVoiceStatus.textContent = "Silindi: " + removed.barcode + " (" + removed.reyon + ")";
+    // Kameraya veya altındaki bara dokununca son okutulan ürünün etiket adedini artır
+    function incrementLastItemQty() {
+      if (scannedItems.length === 0) {
+        scanStatus.textContent = "Önce bir barkod okutun.";
         return;
       }
-
-      // 2. Son ürüne X etiket
-      const qtyMatch = upper.match(/SON.*?(?:ÜRÜN|BARKOD)?.*?(\d+)\s*(?:ETİKET|ADET)/);
-      if (qtyMatch) {
-        if (scannedItems.length === 0) {
-          cmdVoiceStatus.textContent = "Listede ürün yok.";
-          return;
-        }
-        const newQty = Math.max(1, parseInt(qtyMatch[1], 10));
-        const lastItem = scannedItems[scannedItems.length - 1];
-        lastItem.qty = newQty;
-        saveAndRender();
-        playBeep(1100, 0.15);
-        cmdVoiceStatus.textContent = "Güncellendi: " + lastItem.barcode + " -> " + newQty + " etiket";
-        return;
-      }
-
-      // 3. "6789'dan sonrasını AG7-1'e taşı"
-      const afterMatch = upper.match(/(\d{3,})\s*(?:İLE BİTEN|BARKODUNDAN|DEN|DAN|TEN|TAN|['’]DEN|['’]DAN|['’]TEN|['’]TAN)?\s*SONRA(?:SINI|KI|KİNİ|KİLERİ)?\s+(.+?)\s*(?:TAŞI|AKTAR|YAP|GÖNDER)/);
-      if (afterMatch) {
-        const suffix = afterMatch[1];
-        const targetReyon = normalizeReyonText(afterMatch[2]);
-        if (!targetReyon) {
-          cmdVoiceStatus.textContent = "Hedef reyon kodu anlaşılamadı.";
-          return;
-        }
-
-        let foundIndex = -1;
-        for (let i = scannedItems.length - 1; i >= 0; i--) {
-          if (scannedItems[i].barcode.endsWith(suffix) || scannedItems[i].barcode === suffix) {
-            foundIndex = i;
-            break;
-          }
-        }
-
-        if (foundIndex === -1) {
-          cmdVoiceStatus.textContent = "Sonu " + suffix + " ile biten barkod bulunamadı.";
-          playBeep(450, 0.25);
-          return;
-        }
-
-        let movedCount = 0;
-        for (let i = foundIndex; i < scannedItems.length; i++) {
-          scannedItems[i].reyon = targetReyon;
-          movedCount++;
-        }
-        reyonInput.value = targetReyon;
-        localStorage.setItem("aktif_reyon", targetReyon);
-        saveAndRender();
-        playBeep(1100, 0.18);
-        cmdVoiceStatus.textContent = suffix + " dahil sonrası (" + movedCount + " ürün) -> " + targetReyon + " taşındı!";
-        return;
-      }
-
-      // 4. "Son 5 ürünü AG1-5 yap / taşı"
-      const lastNMatch = upper.match(/SON\s+(\d+)\s*(?:ÜRÜN|ÜRÜNÜ|BARKOD|BARKODU|TANE|TANESİNİ)?\s+(.+?)\s*(?:TAŞI|AKTAR|YAP|GÖNDER)/);
-      if (lastNMatch) {
-        const count = parseInt(lastNMatch[1], 10);
-        const targetReyon = normalizeReyonText(lastNMatch[2]);
-        if (count > 0 && targetReyon) {
-          const startIndex = Math.max(0, scannedItems.length - count);
-          for (let i = startIndex; i < scannedItems.length; i++) {
-            scannedItems[i].reyon = targetReyon;
-          }
-          reyonInput.value = targetReyon;
-          localStorage.setItem("aktif_reyon", targetReyon);
-          saveAndRender();
-          playBeep(1100, 0.18);
-          cmdVoiceStatus.textContent = "Son " + (scannedItems.length - startIndex) + " ürün -> " + targetReyon + " taşındı!";
-          return;
-        }
-      }
-
-      // Anlaşılmazsa reyona yazmaz, sadece uyarı verir!
-      cmdVoiceStatus.textContent = "Komut anlaşılamadı ('" + transcript + "'). Örn: '6789 dan sonrasını AG7 tire 1 e taşı'";
-      playBeep(450, 0.2);
+      const lastItem = scannedItems[scannedItems.length - 1];
+      lastItem.qty = (lastItem.qty || 1) + 1;
+      saveAndRender();
+      playBeep(1150, 0.08);
+      if (navigator.vibrate) navigator.vibrate(50);
+      tapHintBar.textContent = "Son Ürün (" + lastItem.barcode + "): " + lastItem.qty + " Etiket (+1)";
+      scanStatus.textContent = "Güncellendi: " + lastItem.barcode + " -> " + lastItem.qty + " adet etiket";
     }
 
-    function resetMicButtons() {
-      isListening = false;
-      micReyonBtn.classList.remove("listening");
-      micCmdBtn.classList.remove("listening");
-    }
-
-    function startVoiceCapture(mode) {
-      if (!recognition) return;
-      if (isListening) {
-        try { recognition.stop(); } catch (e) {}
-        resetMicButtons();
-        return;
-      }
-      activeVoiceMode = mode;
-      try {
-        recognition.start();
-        isListening = true;
-        if (mode === "reyon") {
-          micReyonBtn.classList.add("listening");
-          reyonVoiceStatus.textContent = "Dinleniyor... Sadece reyon kodunu söyleyin";
-        } else {
-          micCmdBtn.classList.add("listening");
-          cmdVoiceStatus.textContent = "Dinleniyor... Düzenleme komutunu söyleyin";
-        }
-      } catch (e) {
-        resetMicButtons();
-      }
-    }
-
-    const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
-    if (SpeechRecognition) {
-      recognition = new SpeechRecognition();
-      recognition.lang = "tr-TR";
-      recognition.continuous = false;
-      recognition.interimResults = false;
-      recognition.maxAlternatives = 1;
-
-      micReyonBtn.addEventListener("click", () => startVoiceCapture("reyon"));
-      micCmdBtn.addEventListener("click", () => startVoiceCapture("command"));
-
-      recognition.onresult = (event) => {
-        const spoken = event.results[0][0].transcript;
-        if (activeVoiceMode === "reyon") {
-          handleReyonVoice(spoken);
-        } else {
-          handleCommandVoice(spoken);
-        }
-      };
-
-      recognition.onerror = (err) => {
-        if (activeVoiceMode === "reyon") {
-          reyonVoiceStatus.textContent = "Ses hatası (" + err.error + "), tekrar deneyin.";
-        } else {
-          cmdVoiceStatus.textContent = "Ses hatası (" + err.error + "), tekrar deneyin.";
-        }
-        resetMicButtons();
-      };
-
-      recognition.onend = () => {
-        resetMicButtons();
-      };
-    } else {
-      micReyonBtn.disabled = true;
-      micCmdBtn.disabled = true;
-      reyonVoiceStatus.textContent = "Bu tarayıcı sesli komutu desteklemiyor.";
-    }
+    document.getElementById("camTapArea").addEventListener("click", incrementLastItemQty);
+    tapHintBar.addEventListener("click", incrementLastItemQty);
 
     function saveAndRender() {
       localStorage.setItem("magaza_barkod_listesi", JSON.stringify(scannedItems));
       countBadge.textContent = scannedItems.length;
       itemList.innerHTML = "";
+
+      if (scannedItems.length === 0) {
+        tapHintBar.textContent = "👆 Etiket adedini artırmak için kameraya dokunun";
+      }
 
       scannedItems.slice().reverse().forEach((item, revIndex) => {
         const realIndex = scannedItems.length - 1 - revIndex;
@@ -535,6 +254,7 @@
       });
     }
 
+    // Buradan Sonrasını Taşı Penceresi
     const fromHereModal = document.getElementById("fromHereModal");
     const fromHereInfo = document.getElementById("fromHereInfo");
     const fromHereReyonInput = document.getElementById("fromHereReyonInput");
@@ -543,7 +263,7 @@
       fromHereIndex = index;
       const item = scannedItems[index];
       const countToMove = scannedItems.length - index;
-      fromHereInfo.innerHTML = "<strong>" + item.barcode + "</strong> barkodu dahil olmak üzere sonraki <strong>" + countToMove + "</strong> ürün yeni reyona taşınacak.";
+      fromHereInfo.innerHTML = "<strong>" + item.barcode + "</strong> barkodu dahil olmak üzere sonraki <strong>" + countToMove + "</strong> ürün yeni shelf koduna taşınacak.";
       fromHereReyonInput.value = reyonInput.value || "";
       fromHereModal.style.display = "flex";
     };
@@ -556,7 +276,7 @@
     document.getElementById("saveFromHereBtn").addEventListener("click", () => {
       const targetReyon = fromHereReyonInput.value.toUpperCase().replace(/\s+/g, "");
       if (!targetReyon) {
-        alert("Lütfen hedef reyon kodunu girin.");
+        alert("Lütfen hedef shelf kodunu girin.");
         return;
       }
       if (fromHereIndex > -1) {
@@ -566,57 +286,13 @@
         reyonInput.value = targetReyon;
         localStorage.setItem("aktif_reyon", targetReyon);
         saveAndRender();
-        scanStatus.textContent = (scannedItems.length - fromHereIndex) + " ürün " + targetReyon + " reyonuna taşındı.";
+        scanStatus.textContent = (scannedItems.length - fromHereIndex) + " ürün " + targetReyon + " koduna taşındı.";
       }
       fromHereModal.style.display = "none";
       fromHereIndex = -1;
     });
 
-    const qtyModal = document.getElementById("qtyModal");
-    const qtyModalInfo = document.getElementById("qtyModalInfo");
-    const customQtyInput = document.getElementById("customQtyInput");
-
-    function openQtyPrompt(reyon, barcode) {
-      pendingScan = { reyon, barcode };
-      isPausedForQty = true;
-      qtyModalInfo.innerHTML = "Reyon: <strong>" + reyon + "</strong> | Barkod: <strong>" + barcode + "</strong>";
-      customQtyInput.value = defaultQty;
-      qtyModal.style.display = "flex";
-    }
-
-    function finalizeScanWithQty(qty) {
-      if (!pendingScan) return;
-      const cleanQty = Math.max(1, parseInt(qty, 10) || 1);
-      scannedItems.push({
-        reyon: pendingScan.reyon,
-        barcode: pendingScan.barcode,
-        qty: cleanQty
-      });
-      scanStatus.textContent = "Eklendi: " + pendingScan.reyon + " -> " + pendingScan.barcode + " (" + cleanQty + " etiket)";
-      saveAndRender();
-      pendingScan = null;
-      qtyModal.style.display = "none";
-      setTimeout(() => { isPausedForQty = false; }, 500);
-    }
-
-    document.querySelectorAll(".btn-quick-num").forEach((btn) => {
-      btn.addEventListener("click", () => {
-        const val = parseInt(btn.getAttribute("data-val"), 10);
-        finalizeScanWithQty(val);
-      });
-    });
-
-    document.getElementById("confirmQtyBtn").addEventListener("click", () => {
-      finalizeScanWithQty(customQtyInput.value);
-    });
-
-    document.getElementById("cancelQtyBtn").addEventListener("click", () => {
-      pendingScan = null;
-      qtyModal.style.display = "none";
-      scanStatus.textContent = "Okutma iptal edildi.";
-      setTimeout(() => { isPausedForQty = false; }, 500);
-    });
-
+    // Tekil Düzenleme Penceresi
     const editModal = document.getElementById("editModal");
     const editReyonInput = document.getElementById("editReyonInput");
     const editBarcodeInput = document.getElementById("editBarcodeInput");
@@ -641,7 +317,7 @@
         const newBarcode = editBarcodeInput.value.trim();
         const newQty = Math.max(1, parseInt(editQtyInput.value, 10) || 1);
         if (!newReyon || !newBarcode) {
-          alert("Reyon ve barkod boş bırakılamaz.");
+          alert("Shelf kodu ve barkod boş bırakılamaz.");
           return;
         }
         scannedItems[editingIndex] = { reyon: newReyon, barcode: newBarcode, qty: newQty };
@@ -649,43 +325,6 @@
       }
       editModal.style.display = "none";
       editingIndex = -1;
-    });
-
-    const bulkModal = document.getElementById("bulkModal");
-    const bulkCountInput = document.getElementById("bulkCountInput");
-    const bulkNewReyonInput = document.getElementById("bulkNewReyonInput");
-
-    document.getElementById("openBulkModalBtn").addEventListener("click", () => {
-      if (scannedItems.length === 0) {
-        alert("Listede taşınacak ürün yok.");
-        return;
-      }
-      bulkCountInput.max = scannedItems.length;
-      bulkCountInput.value = Math.min(5, scannedItems.length);
-      bulkNewReyonInput.value = reyonInput.value || "";
-      bulkModal.style.display = "flex";
-    });
-
-    document.getElementById("cancelBulkBtn").addEventListener("click", () => {
-      bulkModal.style.display = "none";
-    });
-
-    document.getElementById("saveBulkBtn").addEventListener("click", () => {
-      const count = parseInt(bulkCountInput.value, 10);
-      const targetReyon = bulkNewReyonInput.value.toUpperCase().replace(/\s+/g, "");
-      if (!count || count < 1 || !targetReyon) {
-        alert("Lütfen geçerli bir adet ve reyon kodu girin.");
-        return;
-      }
-      const startIndex = Math.max(0, scannedItems.length - count);
-      for (let i = startIndex; i < scannedItems.length; i++) {
-        scannedItems[i].reyon = targetReyon;
-      }
-      reyonInput.value = targetReyon;
-      localStorage.setItem("aktif_reyon", targetReyon);
-      saveAndRender();
-      bulkModal.style.display = "none";
-      scanStatus.textContent = "Son " + (scannedItems.length - startIndex) + " ürün " + targetReyon + " reyonuna taşındı.";
     });
 
     window.deleteItem = function(index) {
@@ -701,8 +340,6 @@
     });
 
     function onBarcodeDetected(decodedText) {
-      if (isPausedForQty) return;
-
       const now = Date.now();
       const currentReyon = reyonInput.value.trim();
       if (!currentReyon) return;
@@ -713,23 +350,20 @@
         (x) => x.reyon === currentReyon && x.barcode === decodedText
       );
       if (isDuplicate) {
-        scanStatus.textContent = "Uyarı - Bu reyonda zaten kayıtlı: " + decodedText;
+        scanStatus.textContent = "Uyarı - Bu rafta zaten kayıtlı: " + decodedText;
         return;
       }
 
       lastScannedCode = decodedText;
       lastScannedTime = now;
 
+      scannedItems.push({ reyon: currentReyon, barcode: decodedText, qty: 1 });
       playBeep(950, 0.12);
       if (navigator.vibrate) navigator.vibrate(100);
 
-      if (askQtyCheckbox.checked) {
-        openQtyPrompt(currentReyon, decodedText);
-      } else {
-        scannedItems.push({ reyon: currentReyon, barcode: decodedText, qty: defaultQty });
-        scanStatus.textContent = "Eklendi: " + currentReyon + " -> " + decodedText + " (" + defaultQty + " etiket)";
-        saveAndRender();
-      }
+      tapHintBar.textContent = "Son Ürün (" + decodedText + "): 1 Etiket (Artırmak için dokun)";
+      scanStatus.textContent = "Eklendi: " + currentReyon + " -> " + decodedText + " (1 etiket)";
+      saveAndRender();
     }
 
     async function lockSteadyCameraFocus() {
@@ -748,14 +382,9 @@
     document.getElementById("startCamBtn").addEventListener("click", async () => {
       const reyon = reyonInput.value.trim();
       if (!reyon) {
-        alert("Lütfen önce reyon kodunu girin veya sesle söyleyin (Örn: AG7-5)");
+        alert("Lütfen önce SHELF KODU girin (Örn: AG7-5)");
         reyonInput.focus();
         return;
-      }
-
-      if (isListening && recognition) {
-        try { recognition.stop(); } catch (e) {}
-        resetMicButtons();
       }
 
       if (isScanning) return;
