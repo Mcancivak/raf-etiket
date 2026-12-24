@@ -32,6 +32,12 @@
     
     @keyframes pulse { 0% { opacity: 1; } 50% { opacity: 0.6; } 100% { opacity: 1; } }
     
+    .voice-hints {
+      margin-top: 8px; padding: 8px 10px; background: #0f172a; border-radius: 6px;
+      font-size: 11px; color: #94a3b8; line-height: 1.5; border-left: 3px solid #38bdf8;
+    }
+    .voice-hints strong { color: #e2e8f0; }
+
     .qty-bar {
       display: flex; align-items: center; justify-content: space-between;
       margin-top: 10px; padding-top: 10px; border-top: 1px solid #334155; gap: 8px;
@@ -49,12 +55,12 @@
     }
     .qty-toggle-label input { width: 16px; height: 16px; accent-color: #f59e0b; }
 
-    #reader { width: 100%; border-radius: 10px; overflow: hidden; background: #000; }
+    #reader { width: 100%; min-height: 200px; border-radius: 10px; overflow: hidden; background: #000; }
     .cam-controls { display: flex; gap: 8px; margin-top: 10px; }
     .btn-cam-start { background: #0284c7; color: white; flex: 1; }
     .btn-cam-stop { background: #475569; color: white; flex: 1; }
     
-    .status { font-size: 13px; text-align: center; margin-top: 8px; color: #cbd5e1; min-height: 18px; }
+    .status { font-size: 13px; text-align: center; margin-top: 8px; color: #cbd5e1; min-height: 18px; font-weight: 500; }
     
     .export-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .btn-shelf { background: #10b981; color: #052e16; }
@@ -66,20 +72,22 @@
     .btn-bulk { background: #3b82f6; color: white; padding: 5px 10px; font-size: 12px; }
     .btn-clear { background: transparent; color: #f87171; border: 1px solid #f87171; padding: 4px 8px; font-size: 12px; }
     
-    ul { list-style: none; padding: 0; margin: 0; max-height: 280px; overflow-y: auto; }
+    ul { list-style: none; padding: 0; margin: 0; max-height: 300px; overflow-y: auto; }
     li {
       display: flex; justify-content: space-between; align-items: center;
       padding: 8px 10px; background: #0f172a; border-radius: 6px; margin-bottom: 6px; font-size: 14px;
+      gap: 6px;
     }
-    .item-info { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; }
+    .item-info { display: flex; align-items: center; flex-wrap: wrap; gap: 6px; flex: 1; }
     .item-reyon { color: #38bdf8; font-weight: 700; }
     .item-qty {
       background: #f59e0b; color: #451a03; font-weight: 800;
       padding: 2px 6px; border-radius: 4px; font-size: 12px;
     }
-    .item-actions { display: flex; gap: 6px; }
-    .btn-edit { background: #eab308; color: #422006; border: none; border-radius: 4px; padding: 5px 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
-    .btn-del { background: #dc2626; color: white; border: none; border-radius: 4px; padding: 5px 8px; font-size: 12px; font-weight: 700; cursor: pointer; }
+    .item-actions { display: flex; gap: 4px; flex-shrink: 0; }
+    .btn-from-here { background: #0ea5e9; color: #082f49; border: none; border-radius: 4px; padding: 5px 7px; font-size: 11px; font-weight: 800; cursor: pointer; }
+    .btn-edit { background: #eab308; color: #422006; border: none; border-radius: 4px; padding: 5px 7px; font-size: 11px; font-weight: 700; cursor: pointer; }
+    .btn-del { background: #dc2626; color: white; border: none; border-radius: 4px; padding: 5px 7px; font-size: 11px; font-weight: 700; cursor: pointer; }
 
     .modal-overlay {
       display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.8);
@@ -96,7 +104,6 @@
     .btn-cancel { background: #475569; color: white; }
     .btn-save { background: #22c55e; color: #052e16; }
 
-    /* Etiket Adedi Sorusu Hızlı Tuşları */
     .quick-qty-grid { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-bottom: 12px; }
     .btn-quick-num {
       background: #0f172a; color: #f59e0b; border: 2px solid #f59e0b;
@@ -110,12 +117,19 @@
     <h1>Mağaza Raf & Etiket Sistemi</h1>
 
     <div class="card">
-      <label for="reyonInput">AKTİF REYON / RAF KODU (Örn: AG7-5)</label>
+      <label for="reyonInput">AKTİF REYON / SESLİ ASİSTAN</label>
       <div class="reyon-row">
         <input type="text" id="reyonInput" placeholder="AG7-5" />
-        <button class="btn btn-mic" id="micBtn" title="Sesle Reyon Söyle">🎤</button>
+        <button type="button" class="btn btn-mic" id="micBtn" title="Sesli Komut Ver">🎤</button>
       </div>
-      <div class="status" id="voiceStatus">Mikrofona basıp reyon kodunu söyleyin (Örn: "AG7 tire 5")</div>
+      <div class="status" id="voiceStatus">Mikrofona basıp reyon veya akıllı komut söyleyin</div>
+      <div class="voice-hints">
+        <strong>Örnek Sesli Komutlar:</strong><br/>
+        • Reyon değiştir: <em>"AG7 tire 5"</em><br/>
+        • Barkoddan sonrasını taşı: <em>"6789'dan sonrasını AG7 tire 1'e taşı"</em><br/>
+        • Adetle taşı: <em>"Son 4 ürünü AG1 tire 5 yap"</em><br/>
+        • Etiket adedi / Geri al: <em>"Son ürüne 3 etiket"</em> veya <em>"Son okutulanı sil"</em>
+      </div>
 
       <div class="qty-bar">
         <span>Varsayılan Etiket Adedi:</span>
@@ -135,8 +149,8 @@
     <div class="card">
       <div id="reader"></div>
       <div class="cam-controls">
-        <button class="btn btn-cam-start" id="startCamBtn">Kamerayı Aç</button>
-        <button class="btn btn-cam-stop" id="stopCamBtn">Durdur</button>
+        <button type="button" class="btn btn-cam-start" id="startCamBtn">Kamerayı Aç</button>
+        <button type="button" class="btn btn-cam-stop" id="stopCamBtn">Durdur</button>
       </div>
       <div class="status" id="scanStatus">Kamera hazır</div>
     </div>
@@ -144,8 +158,8 @@
     <div class="card">
       <label>DOSYA ÇIKTILARI AL</label>
       <div class="export-grid">
-        <button class="btn btn-shelf" id="downloadShelfBtn">shelf.txt İndir</button>
-        <button class="btn btn-etiket" id="downloadEtiketBtn">etiket.txt İndir</button>
+        <button type="button" class="btn btn-shelf" id="downloadShelfBtn">shelf.txt İndir</button>
+        <button type="button" class="btn btn-etiket" id="downloadEtiketBtn">etiket.txt İndir</button>
       </div>
     </div>
 
@@ -153,8 +167,8 @@
       <div class="list-header">
         <div>Okutulanlar <span class="badge" id="countBadge">0</span></div>
         <div class="header-actions">
-          <button class="btn btn-bulk" id="openBulkModalBtn">Sonları Taşı</button>
-          <button class="btn btn-clear" id="clearAllBtn">Temizle</button>
+          <button type="button" class="btn btn-bulk" id="openBulkModalBtn">Sonları Taşı</button>
+          <button type="button" class="btn btn-clear" id="clearAllBtn">Temizle</button>
         </div>
       </div>
       <ul id="itemList"></ul>
@@ -177,8 +191,8 @@
         <input type="number" id="customQtyInput" min="1" value="1" />
       </div>
       <div class="modal-actions">
-        <button class="btn btn-cancel" id="cancelQtyBtn">İptal (Ekleme)</button>
-        <button class="btn btn-save" id="confirmQtyBtn">Onayla</button>
+        <button type="button" class="btn btn-cancel" id="cancelQtyBtn">İptal (Ekleme)</button>
+        <button type="button" class="btn btn-save" id="confirmQtyBtn">Onayla</button>
       </div>
     </div>
   </div>
@@ -200,8 +214,24 @@
         <input type="number" id="editQtyInput" min="1" value="1" />
       </div>
       <div class="modal-actions">
-        <button class="btn btn-cancel" id="cancelEditBtn">İptal</button>
-        <button class="btn btn-save" id="saveEditBtn">Kaydet</button>
+        <button type="button" class="btn btn-cancel" id="cancelEditBtn">İptal</button>
+        <button type="button" class="btn btn-save" id="saveEditBtn">Kaydet</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Buradan Sonrasını Taşı Penceresi -->
+  <div class="modal-overlay" id="fromHereModal">
+    <div class="modal-box">
+      <h3 style="color: #0ea5e9;">Bu Üründen Sonrasını Taşı</h3>
+      <p id="fromHereInfo" style="font-size: 12px; color: #cbd5e1; margin-top: 0;"></p>
+      <div class="modal-group">
+        <label>YENİ REYON KODU (Örn: AG7-1)</label>
+        <input type="text" id="fromHereReyonInput" placeholder="AG7-1" />
+      </div>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-cancel" id="cancelFromHereBtn">İptal</button>
+        <button type="button" class="btn btn-save" id="saveFromHereBtn">Hepsini Taşı</button>
       </div>
     </div>
   </div>
@@ -222,8 +252,8 @@
         <input type="text" id="bulkNewReyonInput" placeholder="AG1-5" />
       </div>
       <div class="modal-actions">
-        <button class="btn btn-cancel" id="cancelBulkBtn">İptal</button>
-        <button class="btn btn-save" id="saveBulkBtn">Toplu Güncelle</button>
+        <button type="button" class="btn btn-cancel" id="cancelBulkBtn">İptal</button>
+        <button type="button" class="btn btn-save" id="saveBulkBtn">Toplu Güncelle</button>
       </div>
     </div>
   </div>
@@ -235,9 +265,12 @@
     let lastScannedCode = "";
     let lastScannedTime = 0;
     let editingIndex = -1;
+    let fromHereIndex = -1;
     let defaultQty = 1;
     let pendingScan = null;
     let isPausedForQty = false;
+    let recognition = null;
+    let isListening = false;
 
     const reyonInput = document.getElementById("reyonInput");
     const micBtn = document.getElementById("micBtn");
@@ -253,7 +286,6 @@
       localStorage.setItem("aktif_reyon", reyonInput.value);
     });
 
-    // Varsayılan Etiket Adedi Butonları
     document.querySelectorAll(".btn-qty-preset").forEach((btn) => {
       btn.addEventListener("click", () => {
         document.querySelectorAll(".btn-qty-preset").forEach((b) => b.classList.remove("active"));
@@ -262,56 +294,162 @@
       });
     });
 
-    function playBeep() {
+    function playBeep(freq = 950, duration = 0.12) {
       try {
         const ctx = new (window.AudioContext || window.webkitAudioContext)();
         const osc = ctx.createOscillator();
         const gain = ctx.createGain();
         osc.type = "sine";
-        osc.frequency.setValueAtTime(950, ctx.currentTime);
+        osc.frequency.setValueAtTime(freq, ctx.currentTime);
         gain.gain.setValueAtTime(0.2, ctx.currentTime);
         osc.connect(gain);
         gain.connect(ctx.destination);
         osc.start();
-        osc.stop(ctx.currentTime + 0.12);
+        osc.stop(ctx.currentTime + duration);
       } catch (e) {}
+    }
+
+    function normalizeReyonText(raw) {
+      return raw
+        .toUpperCase()
+        .replace(/TİRE|EKSİ|ÇİZGİ/g, "-")
+        .replace(/['’]?(A|E|YE|YA|İ|I|Ü|U|Ö|O|NİN|NIN|NUN|NÜN)?\s*$/g, "")
+        .replace(/\s+/g, "")
+        .replace(/[^A-Z0-9-]/g, "");
+    }
+
+    function processVoiceCommand(transcript) {
+      const upper = transcript.toLocaleUpperCase("tr-TR").trim();
+
+      if ((upper.includes("SON") || upper.includes("GERİ")) && (upper.includes("SİL") || upper.includes("AL") || upper.includes("İPTAL"))) {
+        if (scannedItems.length === 0) {
+          voiceStatus.textContent = "Silinecek kayıt bulunamadı.";
+          return;
+        }
+        const removed = scannedItems.pop();
+        saveAndRender();
+        playBeep(600, 0.18);
+        voiceStatus.textContent = "Silindi: " + removed.barcode + " (" + removed.reyon + ")";
+        return;
+      }
+
+      const qtyMatch = upper.match(/SON.*?(?:ÜRÜN|BARKOD)?.*?(\d+)\s*(?:ETİKET|ADET)/);
+      if (qtyMatch) {
+        if (scannedItems.length === 0) {
+          voiceStatus.textContent = "Listede ürün yok.";
+          return;
+        }
+        const newQty = Math.max(1, parseInt(qtyMatch[1], 10));
+        const lastItem = scannedItems[scannedItems.length - 1];
+        lastItem.qty = newQty;
+        saveAndRender();
+        playBeep(1100, 0.15);
+        voiceStatus.textContent = "Güncellendi: " + lastItem.barcode + " -> " + newQty + " etiket";
+        return;
+      }
+
+      const afterMatch = upper.match(/(\d{3,})\s*(?:İLE BİTEN|BARKODUNDAN|DEN|DAN|TEN|TAN|['’]DEN|['’]DAN|['’]TEN|['’]TAN)?\s*SONRA(?:SINI|KI|KİNİ|KİLERİ)?\s+(.+?)\s*(?:TAŞI|AKTAR|YAP|GÖNDER)/);
+      if (afterMatch) {
+        const suffix = afterMatch[1];
+        const targetReyon = normalizeReyonText(afterMatch[2]);
+        if (!targetReyon) {
+          voiceStatus.textContent = "Hedef reyon kodu anlaşılamadı.";
+          return;
+        }
+
+        let foundIndex = -1;
+        for (let i = scannedItems.length - 1; i >= 0; i--) {
+          if (scannedItems[i].barcode.endsWith(suffix) || scannedItems[i].barcode === suffix) {
+            foundIndex = i;
+            break;
+          }
+        }
+
+        if (foundIndex === -1) {
+          voiceStatus.textContent = "Sonu " + suffix + " ile biten barkod bulunamadı.";
+          playBeep(450, 0.25);
+          return;
+        }
+
+        let movedCount = 0;
+        for (let i = foundIndex; i < scannedItems.length; i++) {
+          scannedItems[i].reyon = targetReyon;
+          movedCount++;
+        }
+        reyonInput.value = targetReyon;
+        localStorage.setItem("aktif_reyon", targetReyon);
+        saveAndRender();
+        playBeep(1100, 0.18);
+        voiceStatus.textContent = suffix + " dahil sonrası (" + movedCount + " ürün) -> " + targetReyon + " taşındı!";
+        return;
+      }
+
+      const lastNMatch = upper.match(/SON\s+(\d+)\s*(?:ÜRÜN|ÜRÜNÜ|BARKOD|BARKODU|TANE|TANESİNİ)?\s+(.+?)\s*(?:TAŞI|AKTAR|YAP|GÖNDER)/);
+      if (lastNMatch) {
+        const count = parseInt(lastNMatch[1], 10);
+        const targetReyon = normalizeReyonText(lastNMatch[2]);
+        if (count > 0 && targetReyon) {
+          const startIndex = Math.max(0, scannedItems.length - count);
+          for (let i = startIndex; i < scannedItems.length; i++) {
+            scannedItems[i].reyon = targetReyon;
+          }
+          reyonInput.value = targetReyon;
+          localStorage.setItem("aktif_reyon", targetReyon);
+          saveAndRender();
+          playBeep(1100, 0.18);
+          voiceStatus.textContent = "Son " + (scannedItems.length - startIndex) + " ürün -> " + targetReyon + " taşındı!";
+          return;
+        }
+      }
+
+      const cleanReyon = normalizeReyonText(upper);
+      if (cleanReyon) {
+        reyonInput.value = cleanReyon;
+        localStorage.setItem("aktif_reyon", cleanReyon);
+        voiceStatus.textContent = "Aktif reyon: " + cleanReyon;
+        playBeep(950, 0.12);
+      } else {
+        voiceStatus.textContent = "Komut anlaşılamadı: " + transcript;
+      }
     }
 
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     if (SpeechRecognition) {
-      const recognition = new SpeechRecognition();
+      recognition = new SpeechRecognition();
       recognition.lang = "tr-TR";
+      recognition.continuous = false;
       recognition.interimResults = false;
       recognition.maxAlternatives = 1;
 
       micBtn.addEventListener("click", () => {
+        if (isListening) {
+          try { recognition.stop(); } catch (e) {}
+          return;
+        }
         try {
           recognition.start();
+          isListening = true;
           micBtn.classList.add("listening");
-          voiceStatus.textContent = "Dinleniyor... Reyon kodunu söyleyin";
+          voiceStatus.textContent = "Dinleniyor... Komut veya reyon söyleyin";
         } catch (e) {
-          recognition.stop();
+          isListening = false;
+          micBtn.classList.remove("listening");
         }
       });
 
       recognition.onresult = (event) => {
-        let spoken = event.results[0][0].transcript.toUpperCase();
-        spoken = spoken
-          .replace(/TİRE|EKSİ|ÇİZGİ/g, "-")
-          .replace(/\s+/g, "")
-          .replace(/[^A-Z0-9-]/g, "");
-
-        reyonInput.value = spoken;
-        localStorage.setItem("aktif_reyon", spoken);
-        voiceStatus.textContent = "Reyon güncellendi: " + spoken;
-        playBeep();
+        const spoken = event.results[0][0].transcript;
+        processVoiceCommand(spoken);
       };
 
-      recognition.onerror = () => {
-        voiceStatus.textContent = "Ses anlaşılamadı, tekrar deneyin.";
+      recognition.onerror = (err) => {
+        isListening = false;
+        micBtn.classList.remove("listening");
+        voiceStatus.textContent = "Ses hatası (" + err.error + "), tekrar deneyin.";
       };
 
       recognition.onend = () => {
+        isListening = false;
         micBtn.classList.remove("listening");
       };
     } else {
@@ -335,14 +473,51 @@
             '<span class="item-qty">' + qtyVal + ' Adet</span>' +
           '</div>' +
           '<div class="item-actions">' +
-            '<button class="btn-edit" onclick="openEditModal(' + realIndex + ')">Düzenle</button>' +
-            '<button class="btn-del" onclick="deleteItem(' + realIndex + ')">Sil</button>' +
+            '<button type="button" class="btn-from-here" title="Bu barkod ve sonrasını yeni reyona taşı" onclick="openFromHereModal(' + realIndex + ')">Sonrasını Taşı</button>' +
+            '<button type="button" class="btn-edit" onclick="openEditModal(' + realIndex + ')">Düzenle</button>' +
+            '<button type="button" class="btn-del" onclick="deleteItem(' + realIndex + ')">Sil</button>' +
           '</div>';
         itemList.appendChild(li);
       });
     }
 
-    // Etiket Adedi Sorma Penceresi
+    const fromHereModal = document.getElementById("fromHereModal");
+    const fromHereInfo = document.getElementById("fromHereInfo");
+    const fromHereReyonInput = document.getElementById("fromHereReyonInput");
+
+    window.openFromHereModal = function(index) {
+      fromHereIndex = index;
+      const item = scannedItems[index];
+      const countToMove = scannedItems.length - index;
+      fromHereInfo.innerHTML = "<strong>" + item.barcode + "</strong> barkodu dahil olmak üzere sonraki <strong>" + countToMove + "</strong> ürün yeni reyona taşınacak.";
+      fromHereReyonInput.value = reyonInput.value || "";
+      fromHereModal.style.display = "flex";
+    };
+
+    document.getElementById("cancelFromHereBtn").addEventListener("click", () => {
+      fromHereModal.style.display = "none";
+      fromHereIndex = -1;
+    });
+
+    document.getElementById("saveFromHereBtn").addEventListener("click", () => {
+      const targetReyon = fromHereReyonInput.value.toUpperCase().replace(/\s+/g, "");
+      if (!targetReyon) {
+        alert("Lütfen hedef reyon kodunu girin.");
+        return;
+      }
+      if (fromHereIndex > -1) {
+        for (let i = fromHereIndex; i < scannedItems.length; i++) {
+          scannedItems[i].reyon = targetReyon;
+        }
+        reyonInput.value = targetReyon;
+        localStorage.setItem("aktif_reyon", targetReyon);
+        saveAndRender();
+        scanStatus.textContent = (scannedItems.length - fromHereIndex) + " ürün " + targetReyon + " reyonuna taşındı.";
+      }
+      fromHereModal.style.display = "none";
+      fromHereIndex = -1;
+    });
+
     const qtyModal = document.getElementById("qtyModal");
     const qtyModalInfo = document.getElementById("qtyModalInfo");
     const customQtyInput = document.getElementById("customQtyInput");
@@ -388,7 +563,6 @@
       setTimeout(() => { isPausedForQty = false; }, 500);
     });
 
-    // Tekil Düzenleme Penceresi
     const editModal = document.getElementById("editModal");
     const editReyonInput = document.getElementById("editReyonInput");
     const editBarcodeInput = document.getElementById("editBarcodeInput");
@@ -423,7 +597,6 @@
       editingIndex = -1;
     });
 
-    // Toplu Taşıma Penceresi
     const bulkModal = document.getElementById("bulkModal");
     const bulkCountInput = document.getElementById("bulkCountInput");
     const bulkNewReyonInput = document.getElementById("bulkNewReyonInput");
@@ -473,7 +646,39 @@
       }
     });
 
-    document.getElementById("startCamBtn").addEventListener("click", () => {
+    function onBarcodeDetected(decodedText) {
+      if (isPausedForQty) return;
+
+      const now = Date.now();
+      const currentReyon = reyonInput.value.trim();
+      if (!currentReyon) return;
+
+      if (decodedText === lastScannedCode && now - lastScannedTime < 1500) return;
+
+      const isDuplicate = scannedItems.some(
+        (x) => x.reyon === currentReyon && x.barcode === decodedText
+      );
+      if (isDuplicate) {
+        scanStatus.textContent = "Uyarı - Bu reyonda zaten kayıtlı: " + decodedText;
+        return;
+      }
+
+      lastScannedCode = decodedText;
+      lastScannedTime = now;
+
+      playBeep(950, 0.12);
+      if (navigator.vibrate) navigator.vibrate(100);
+
+      if (askQtyCheckbox.checked) {
+        openQtyPrompt(currentReyon, decodedText);
+      } else {
+        scannedItems.push({ reyon: currentReyon, barcode: decodedText, qty: defaultQty });
+        scanStatus.textContent = "Eklendi: " + currentReyon + " -> " + decodedText + " (" + defaultQty + " etiket)";
+        saveAndRender();
+      }
+    }
+
+    document.getElementById("startCamBtn").addEventListener("click", async () => {
       const reyon = reyonInput.value.trim();
       if (!reyon) {
         alert("Lütfen önce reyon kodunu girin veya sesle söyleyin (Örn: AG7-5)");
@@ -481,57 +686,54 @@
         return;
       }
 
+      if (isListening && recognition) {
+        try { recognition.stop(); } catch (e) {}
+      }
+
       if (isScanning) return;
-      html5QrCode = new Html5Qrcode("reader");
-      html5QrCode.start(
-        { facingMode: "environment" },
-        { fps: 12, qrbox: { width: 260, height: 140 } },
-        (decodedText) => {
-          if (isPausedForQty) return;
 
-          const now = Date.now();
-          const currentReyon = reyonInput.value.trim();
-          if (!currentReyon) return;
+      if (typeof Html5Qrcode === "undefined") {
+        scanStatus.textContent = "Hata: Barkod kütüphanesi yüklenemedi. İnterneti kontrol edip sayfayı yenileyin.";
+        return;
+      }
 
-          if (decodedText === lastScannedCode && now - lastScannedTime < 1500) return;
+      scanStatus.textContent = "Kamera başlatılıyor...";
 
-          const isDuplicate = scannedItems.some(
-            (x) => x.reyon === currentReyon && x.barcode === decodedText
-          );
-          if (isDuplicate) {
-            scanStatus.textContent = "Uyarı - Bu reyonda zaten kayıtlı: " + decodedText;
-            return;
-          }
+      try {
+        if (!html5QrCode) {
+          html5QrCode = new Html5Qrcode("reader");
+        }
+        const config = { fps: 12, qrbox: { width: 250, height: 140 } };
 
-          lastScannedCode = decodedText;
-          lastScannedTime = now;
-
-          playBeep();
-          if (navigator.vibrate) navigator.vibrate(100);
-
-          if (askQtyCheckbox.checked) {
-            openQtyPrompt(currentReyon, decodedText);
+        try {
+          await html5QrCode.start({ facingMode: "environment" }, config, onBarcodeDetected, () => {});
+        } catch (firstErr) {
+          const cameras = await Html5Qrcode.getCameras();
+          if (cameras && cameras.length > 0) {
+            const backCam = cameras[cameras.length - 1].id;
+            await html5QrCode.start(backCam, config, onBarcodeDetected, () => {});
           } else {
-            scannedItems.push({ reyon: currentReyon, barcode: decodedText, qty: defaultQty });
-            scanStatus.textContent = "Eklendi: " + currentReyon + " -> " + decodedText + " (" + defaultQty + " etiket)";
-            saveAndRender();
+            throw firstErr;
           }
-        },
-        () => {}
-      ).then(() => {
+        }
+
         isScanning = true;
         scanStatus.textContent = "Kamera aktif, barkodu gösterin...";
-      }).catch(() => {
-        scanStatus.textContent = "Kamera açılamadı (HTTPS bağlantısı gereklidir).";
-      });
+      } catch (err) {
+        isScanning = false;
+        const errMsg = (err && err.message) ? err.message : String(err);
+        scanStatus.textContent = "Kamera açılamadı: " + errMsg;
+      }
     });
 
-    document.getElementById("stopCamBtn").addEventListener("click", () => {
+    document.getElementById("stopCamBtn").addEventListener("click", async () => {
       if (html5QrCode && isScanning) {
-        html5QrCode.stop().then(() => {
-          isScanning = false;
-          scanStatus.textContent = "Kamera durduruldu.";
-        });
+        try {
+          await html5QrCode.stop();
+          html5QrCode.clear();
+        } catch (e) {}
+        isScanning = false;
+        scanStatus.textContent = "Kamera durduruldu.";
       }
     });
 
