@@ -19,69 +19,88 @@
       margin: 0;
       padding: 0;
       width: 100%;
-      height: auto;
-      min-height: 100%;
       background: #0f172a;
       color: #f8fafc;
       overflow-x: hidden;
-      overflow-y: auto;
+      overflow-y: auto !important;
       -webkit-overflow-scrolling: touch;
-      touch-action: pan-y;
+      touch-action: pan-y !important;
     }
     body {
-      padding-top: max(14px, env(safe-area-inset-top));
+      padding-top: max(10px, env(safe-area-inset-top));
       padding-bottom: max(40px, env(safe-area-inset-bottom));
-      padding-left: max(14px, env(safe-area-inset-left));
-      padding-right: max(14px, env(safe-area-inset-right));
+      padding-left: max(12px, env(safe-area-inset-left));
+      padding-right: max(12px, env(safe-area-inset-right));
     }
     .container { max-width: 500px; margin: 0 auto; }
-    h1 { font-size: 20px; text-align: center; margin: 0 0 12px; color: #38bdf8; letter-spacing: 0.5px; }
     
-    .card { background: #1e293b; border-radius: 12px; padding: 14px; margin-bottom: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
+    .card { background: #1e293b; border-radius: 12px; padding: 12px; margin-bottom: 10px; box-shadow: 0 4px 10px rgba(0,0,0,0.3); }
     label { font-size: 12px; color: #94a3b8; display: block; margin-bottom: 6px; font-weight: 700; }
     
     input[type="text"], input[type="number"] {
-      width: 100%; padding: 12px; font-size: 18px; font-weight: bold; text-transform: uppercase;
+      width: 100%; padding: 11px; font-size: 18px; font-weight: bold; text-transform: uppercase;
       border: 2px solid #334155; border-radius: 8px; background: #0f172a; color: #22c55e; outline: none;
     }
     input[type="text"]:focus, input[type="number"]:focus { border-color: #38bdf8; }
     
     .btn {
-      border: none; border-radius: 8px; padding: 12px 14px; font-size: 14px; font-weight: 700;
+      border: none; border-radius: 8px; padding: 11px 14px; font-size: 14px; font-weight: 700;
       cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       transition: transform 0.1s, opacity 0.2s;
     }
     .btn:active { transform: scale(0.97); }
 
+    /* Kompakt Kamera Alanı (Yarı Yarıya Küçültülmüş Yükseklik) */
     .cam-tap-wrapper {
-      position: relative; width: 100%; min-height: 210px; border-radius: 10px;
-      overflow: hidden; background: #000; cursor: pointer;
+      position: relative;
+      width: 100%;
+      height: 155px;
+      border-radius: 10px;
+      overflow: hidden;
+      background: #000;
+      cursor: pointer;
       -webkit-tap-highlight-color: transparent;
-      touch-action: pan-y;
+      touch-action: pan-y !important;
     }
-    #reader { width: 100%; min-height: 210px; touch-action: pan-y; }
-    #reader video { object-fit: cover; touch-action: pan-y; }
-
-    .tap-hint-bar {
-      margin-top: 8px; padding: 10px; background: #0f172a; border-radius: 8px;
-      text-align: center; font-size: 13px; font-weight: 700; color: #f59e0b;
-      border: 1px dashed #f59e0b; cursor: pointer;
+    #reader {
+      width: 100% !important;
+      height: 155px !important;
+      border: none !important;
+      touch-action: pan-y !important;
     }
-    .tap-hint-bar:active { background: #1e293b; }
+    #reader video {
+      width: 100% !important;
+      height: 155px !important;
+      object-fit: cover !important;
+      touch-action: pan-y !important;
+    }
+    #reader__scan_region {
+      min-height: 155px !important;
+      touch-action: pan-y !important;
+    }
+    #reader__dashboard { display: none !important; }
 
-    .cam-controls { display: flex; gap: 8px; margin-top: 10px; }
+    .cam-controls { display: flex; gap: 8px; margin-top: 8px; }
     .btn-cam-start { background: #0284c7; color: white; flex: 1; }
     .btn-cam-stop { background: #475569; color: white; flex: 1; }
     
-    .status { font-size: 13px; text-align: center; margin-top: 8px; color: #cbd5e1; min-height: 18px; font-weight: 600; }
+    .status { font-size: 13px; text-align: center; margin-top: 6px; color: #cbd5e1; min-height: 18px; font-weight: 600; }
     
     .export-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
     .btn-shelf { background: #10b981; color: #052e16; }
     .btn-etiket { background: #f59e0b; color: #451a03; }
     
-    .list-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
+    .list-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; gap: 6px; }
     .badge { background: #334155; padding: 3px 8px; border-radius: 99px; font-size: 12px; }
-    .btn-clear { background: transparent; color: #f87171; border: 1px solid #f87171; padding: 4px 8px; font-size: 12px; }
+    .list-header-actions { display: flex; gap: 6px; align-items: center; }
+    .btn-toggle-list {
+      background: #334155; color: #e2e8f0; border: 1px solid #475569;
+      padding: 4px 9px; font-size: 12px; border-radius: 6px; font-weight: 700; cursor: pointer;
+    }
+    .btn-clear {
+      background: transparent; color: #f87171; border: 1px solid #f87171;
+      padding: 4px 8px; font-size: 12px; border-radius: 6px; font-weight: 700; cursor: pointer;
+    }
     
     ul { list-style: none; padding: 0; margin: 0; }
     li {
@@ -118,21 +137,16 @@
 </head>
 <body>
   <div class="container">
-    <h1>ETİKET YAZDIR</h1>
-
     <!-- 1. KART: SHELF KODU -->
     <div class="card">
       <label for="reyonInput">SHELF KODU</label>
       <input type="text" id="reyonInput" placeholder="AG7-5" />
     </div>
 
-    <!-- 2. KART: KESİNTİSİZ KAMERA & DOKUNARAK ADET ARTIRMA -->
+    <!-- 2. KART: KOMPAKT KESİNTİSİZ KAMERA (DOKUNUNCA ADET ARTAR) -->
     <div class="card">
-      <div class="cam-tap-wrapper" id="camTapArea" title="Son ürünün etiket adedini artırmak için dokunun">
+      <div class="cam-tap-wrapper" id="camTapArea">
         <div id="reader"></div>
-      </div>
-      <div class="tap-hint-bar" id="tapHintBar">
-        👆 Etiket adedini artırmak için kameraya dokunun
       </div>
       <div class="cam-controls">
         <button type="button" class="btn btn-cam-start" id="startCamBtn">Kamerayı Aç</button>
@@ -150,11 +164,14 @@
       </div>
     </div>
 
-    <!-- 4. KART: OKUTULAN LİSTE -->
+    <!-- 4. KART: OKUTULAN LİSTE (GİZLE / GÖSTER DESTEKLİ) -->
     <div class="card">
       <div class="list-header">
         <div>Okutulanlar <span class="badge" id="countBadge">0</span></div>
-        <button type="button" class="btn btn-clear" id="clearAllBtn">Temizle</button>
+        <div class="list-header-actions">
+          <button type="button" class="btn-toggle-list" id="toggleListBtn">Gizle</button>
+          <button type="button" class="btn-clear" id="clearAllBtn">Temizle</button>
+        </div>
       </div>
       <ul id="itemList"></ul>
     </div>
@@ -241,12 +258,13 @@
     let editingIndex = -1;
     let fromHereIndex = -1;
     let sharedAudioCtx = null;
+    let isListHidden = false;
 
     const reyonInput = document.getElementById("reyonInput");
     const scanStatus = document.getElementById("scanStatus");
-    const tapHintBar = document.getElementById("tapHintBar");
     const itemList = document.getElementById("itemList");
     const countBadge = document.getElementById("countBadge");
+    const toggleListBtn = document.getElementById("toggleListBtn");
 
     reyonInput.value = localStorage.getItem("aktif_reyon") || "";
     reyonInput.addEventListener("input", () => {
@@ -254,7 +272,14 @@
       localStorage.setItem("aktif_reyon", reyonInput.value);
     });
 
-    // Kalıcı Ses Motoru (İlk dokunuşta kilidi açar ve asla sessiz kalmaz)
+    // Liste Gizle / Göster Butonu
+    toggleListBtn.addEventListener("click", () => {
+      isListHidden = !isListHidden;
+      itemList.style.display = isListHidden ? "none" : "block";
+      toggleListBtn.textContent = isListHidden ? "Göster" : "Gizle";
+    });
+
+    // Kalıcı Ses Motoru
     function unlockAudio() {
       try {
         const AudioCtx = window.AudioContext || window.webkitAudioContext;
@@ -288,7 +313,7 @@
       } catch (e) {}
     }
 
-    // Sadece gerçek dokunmada (kaydırma değilse) adedi artır
+    // Kameraya dokununca etiket adedini artır (Sayfa kaydırmayı engellemeden)
     let touchStartY = 0;
     const camTapArea = document.getElementById("camTapArea");
 
@@ -302,19 +327,16 @@
       if (e.changedTouches && e.changedTouches.length > 0) {
         const moveY = Math.abs(e.changedTouches[0].clientY - touchStartY);
         if (moveY < 10) {
-          e.preventDefault();
           incrementLastItemQty();
         }
       }
-    });
+    }, { passive: true });
 
     camTapArea.addEventListener("click", (e) => {
       if (e.pointerType === "mouse" || !("ontouchstart" in window)) {
         incrementLastItemQty();
       }
     });
-
-    tapHintBar.addEventListener("click", incrementLastItemQty);
 
     function incrementLastItemQty() {
       unlockAudio();
@@ -327,18 +349,13 @@
       saveAndRender();
       playBeep(1200, 0.1);
       if (navigator.vibrate) navigator.vibrate(60);
-      tapHintBar.textContent = "Son Ürün (" + lastItem.barcode + "): " + lastItem.qty + " Etiket (+1)";
-      scanStatus.textContent = "Güncellendi: " + lastItem.barcode + " -> " + lastItem.qty + " adet etiket";
+      scanStatus.textContent = lastItem.barcode + " -> " + lastItem.qty + " Etiket (+1)";
     }
 
     function saveAndRender() {
       localStorage.setItem("magaza_barkod_listesi", JSON.stringify(scannedItems));
       countBadge.textContent = scannedItems.length;
       itemList.innerHTML = "";
-
-      if (scannedItems.length === 0) {
-        tapHintBar.textContent = "👆 Etiket adedini artırmak için kameraya dokunun";
-      }
 
       scannedItems.slice().reverse().forEach((item, revIndex) => {
         const realIndex = scannedItems.length - 1 - revIndex;
@@ -464,7 +481,6 @@
       playBeep(950, 0.14);
       if (navigator.vibrate) navigator.vibrate(100);
 
-      tapHintBar.textContent = "Son Ürün (" + decodedText + "): 1 Etiket (Artırmak için dokun)";
       scanStatus.textContent = "Eklendi: " + currentReyon + " -> " + decodedText + " (1 etiket)";
       saveAndRender();
     }
@@ -506,7 +522,7 @@
         }
         const config = {
           fps: 15,
-          qrbox: { width: 260, height: 140 },
+          qrbox: { width: 240, height: 100 },
           disableFlip: true,
           videoConstraints: {
             facingMode: "environment",
@@ -521,7 +537,7 @@
           const cameras = await Html5Qrcode.getCameras();
           if (cameras && cameras.length > 0) {
             const backCam = cameras[cameras.length - 1].id;
-            await html5QrCode.start(backCam, { fps: 15, qrbox: { width: 260, height: 140 }, disableFlip: true }, onBarcodeDetected, () => {});
+            await html5QrCode.start(backCam, { fps: 15, qrbox: { width: 240, height: 100 }, disableFlip: true }, onBarcodeDetected, () => {});
           } else {
             throw firstErr;
           }
