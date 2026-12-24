@@ -2,12 +2,36 @@
 <html lang="tr">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
   <title>ETİKET YAZDIR</title>
+
+  <!-- Tam Ekran Mobil Uygulama (PWA) Ayarları -->
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="ETİKET YAZDIR" />
+  <meta name="theme-color" content="#0f172a" />
+  <link id="pwaManifest" rel="manifest" />
+
   <script src="https://unpkg.com/html5-qrcode"></script>
   <style>
     * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif; }
-    body { margin: 0; padding: 14px; background: #0f172a; color: #f8fafc; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      min-height: 100dvh;
+      background: #0f172a;
+      color: #f8fafc;
+      overflow-x: hidden;
+      overscroll-behavior-y: contain;
+    }
+    body {
+      padding-top: max(14px, env(safe-area-inset-top));
+      padding-bottom: max(20px, env(safe-area-inset-bottom));
+      padding-left: max(14px, env(safe-area-inset-left));
+      padding-right: max(14px, env(safe-area-inset-right));
+    }
     .container { max-width: 500px; margin: 0 auto; }
     h1 { font-size: 20px; text-align: center; margin: 0 0 12px; color: #38bdf8; letter-spacing: 0.5px; }
     
@@ -173,6 +197,39 @@
   </div>
 
   <script>
+    // Tek Dosyada Tam Ekran Uygulama (PWA Manifest) Oluşturucu
+    (function setupPWA() {
+      try {
+        const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+          <rect width="512" height="512" rx="100" fill="#0f172a"/>
+          <rect x="80" y="130" width="28" height="252" fill="#38bdf8"/>
+          <rect x="128" y="130" width="16" height="252" fill="#f8fafc"/>
+          <rect x="164" y="130" width="38" height="252" fill="#38bdf8"/>
+          <rect x="222" y="130" width="18" height="252" fill="#f8fafc"/>
+          <rect x="260" y="130" width="32" height="252" fill="#22c55e"/>
+          <rect x="312" y="130" width="16" height="252" fill="#f8fafc"/>
+          <rect x="348" y="130" width="36" height="252" fill="#f59e0b"/>
+          <rect x="404" y="130" width="28" height="252" fill="#38bdf8"/>
+        </svg>`;
+        const iconUrl = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(svgIcon);
+        const manifestObj = {
+          name: "ETİKET YAZDIR",
+          short_name: "ETİKET YAZDIR",
+          start_url: window.location.href,
+          display: "standalone",
+          orientation: "portrait",
+          background_color: "#0f172a",
+          theme_color: "#0f172a",
+          icons: [
+            { src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+            { src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+          ]
+        };
+        const manifestBlob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+        document.getElementById("pwaManifest").setAttribute("href", URL.createObjectURL(manifestBlob));
+      } catch (e) {}
+    })();
+
     let scannedItems = JSON.parse(localStorage.getItem("magaza_barkod_listesi") || "[]");
     let html5QrCode = null;
     let isScanning = false;
@@ -208,7 +265,6 @@
       } catch (e) {}
     }
 
-    // Kameraya veya altındaki bara dokununca son okutulan ürünün etiket adedini artır
     function incrementLastItemQty() {
       if (scannedItems.length === 0) {
         scanStatus.textContent = "Önce bir barkod okutun.";
@@ -254,7 +310,6 @@
       });
     }
 
-    // Buradan Sonrasını Taşı Penceresi
     const fromHereModal = document.getElementById("fromHereModal");
     const fromHereInfo = document.getElementById("fromHereInfo");
     const fromHereReyonInput = document.getElementById("fromHereReyonInput");
@@ -292,7 +347,6 @@
       fromHereIndex = -1;
     });
 
-    // Tekil Düzenleme Penceresi
     const editModal = document.getElementById("editModal");
     const editReyonInput = document.getElementById("editReyonInput");
     const editBarcodeInput = document.getElementById("editBarcodeInput");
