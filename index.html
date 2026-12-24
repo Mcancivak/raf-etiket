@@ -56,6 +56,7 @@
     .qty-toggle-label input { width: 16px; height: 16px; accent-color: #f59e0b; }
 
     #reader { width: 100%; min-height: 200px; border-radius: 10px; overflow: hidden; background: #000; }
+    #reader video { object-fit: cover; }
     .cam-controls { display: flex; gap: 8px; margin-top: 10px; }
     .btn-cam-start { background: #0284c7; color: white; flex: 1; }
     .btn-cam-stop { background: #475569; color: white; flex: 1; }
@@ -678,6 +679,19 @@
       }
     }
 
+    async function lockSteadyCameraFocus() {
+      try {
+        const videoElem = document.querySelector("#reader video");
+        if (!videoElem || !videoElem.srcObject) return;
+        const track = videoElem.srcObject.getVideoTracks()[0];
+        if (!track || !track.getCapabilities) return;
+        const caps = track.getCapabilities();
+        if (caps.focusMode && caps.focusMode.includes("continuous")) {
+          await track.applyConstraints({ advanced: [{ focusMode: "continuous" }] });
+        }
+      } catch (e) {}
+    }
+
     document.getElementById("startCamBtn").addEventListener("click", async () => {
       const reyon = reyonInput.value.trim();
       if (!reyon) {
@@ -703,7 +717,16 @@
         if (!html5QrCode) {
           html5QrCode = new Html5Qrcode("reader");
         }
-        const config = { fps: 12, qrbox: { width: 250, height: 140 } };
+        const config = {
+          fps: 15,
+          qrbox: { width: 260, height: 140 },
+          disableFlip: true,
+          videoConstraints: {
+            facingMode: "environment",
+            width: { ideal: 1280 },
+            height: { ideal: 720 }
+          }
+        };
 
         try {
           await html5QrCode.start({ facingMode: "environment" }, config, onBarcodeDetected, () => {});
@@ -711,7 +734,7 @@
           const cameras = await Html5Qrcode.getCameras();
           if (cameras && cameras.length > 0) {
             const backCam = cameras[cameras.length - 1].id;
-            await html5QrCode.start(backCam, config, onBarcodeDetected, () => {});
+            await html5QrCode.start(backCam, { fps: 15, qrbox: { width: 260, height: 140 }, disableFlip: true }, onBarcodeDetected, () => {});
           } else {
             throw firstErr;
           }
@@ -719,6 +742,7 @@
 
         isScanning = true;
         scanStatus.textContent = "Kamera aktif, barkodu gösterin...";
+        setTimeout(lockSteadyCameraFocus, 400);
       } catch (err) {
         isScanning = false;
         const errMsg = (err && err.message) ? err.message : String(err);
