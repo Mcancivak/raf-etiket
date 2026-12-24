@@ -50,6 +50,7 @@
     }
     .btn:active { transform: scale(0.97); }
 
+    /* Sıfır Klavyeli Tamburlu (Tekerlekli) SHELF Kontrol Paneli */
     .shelf-top-bar {
       display: flex;
       justify-content: space-between;
@@ -77,6 +78,7 @@
       height: 68px;
     }
 
+    /* A / B Ayrı Bölge Butonları */
     .side-col {
       display: flex;
       flex-direction: column;
@@ -105,6 +107,7 @@
       border-color: #fbbf24;
     }
 
+    /* G / W Çift Tıklamalı Harf Butonu */
     .gw-btn {
       width: 46px;
       height: 100%;
@@ -134,6 +137,7 @@
       margin-top: 1px;
     }
 
+    /* Dönen Tekerlek (Drum Wheel) Yapısı */
     .wheel-wrapper {
       position: relative;
       width: 58px;
@@ -190,13 +194,9 @@
       font-weight: 900;
       color: #94a3b8;
       user-select: none;
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      height: 100%;
-      line-height: 1;
     }
 
+    /* Büyük + ve - Raf Butonları */
     .step-group {
       display: flex;
       gap: 6px;
@@ -222,6 +222,7 @@
       color: #052e16;
     }
 
+    /* Alt Satır: Sol Tarafta Son Reyon Hafızası */
     .shelf-bottom-bar {
       display: flex;
       align-items: center;
@@ -252,6 +253,7 @@
       border-color: #38bdf8;
     }
 
+    /* Genişletilmiş ve Odaksız Seri Kamera Alanı */
     .cam-tap-wrapper {
       position: relative;
       width: 100%;
@@ -281,9 +283,21 @@
     }
     #reader__dashboard { display: none !important; }
 
-    .cam-controls { display: flex; gap: 8px; margin-top: 8px; }
-    .btn-cam-start { background: #0284c7; color: white; flex: 1; }
+    .cam-controls { display: flex; gap: 6px; margin-top: 8px; }
+    .btn-cam-start { background: #0284c7; color: white; flex: 1.2; }
     .btn-cam-stop { background: #475569; color: white; flex: 1; }
+    .btn-torch {
+      background: #334155;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      flex: 1;
+    }
+    .btn-torch.torch-on {
+      background: #facc15;
+      color: #422006;
+      border-color: #fef08a;
+      box-shadow: 0 0 12px rgba(250, 204, 21, 0.45);
+    }
     
     .status { font-size: 13px; text-align: center; margin-top: 6px; color: #cbd5e1; min-height: 18px; font-weight: 600; }
 
@@ -359,6 +373,7 @@
 </head>
 <body>
   <div class="container">
+    <!-- 1. KART: SIFIR KLAVYELİ TAMBURLU SHELF KODU SEÇİCİ -->
     <div class="card">
       <div class="shelf-top-bar">
         <label>SHELF KODU</label>
@@ -366,16 +381,19 @@
       </div>
 
       <div class="drum-shelf-row">
+        <!-- A / B Ayrı Tuşlar -->
         <div class="side-col">
           <button type="button" class="side-btn active-a" id="sideABtn">A</button>
           <button type="button" class="side-btn" id="sideBBtn">B</button>
         </div>
 
+        <!-- G / W Çift Tıklamalı Harf Butonu -->
         <button type="button" class="gw-btn" id="gwToggleBtn" title="W yapmak için 2 kere dokunun">
           <span id="gwChar">G</span>
           <span class="gw-hint">2x W</span>
         </button>
 
+        <!-- 1. Tekerlek: Blok Numarası (Boş, 1..9) -->
         <div class="wheel-wrapper">
           <div class="wheel-highlight"></div>
           <div class="wheel-scroller" id="blockWheel"></div>
@@ -383,17 +401,20 @@
 
         <div class="dash-sep">-</div>
 
+        <!-- 2. Tekerlek: Raf Numarası (1..16) -->
         <div class="wheel-wrapper">
           <div class="wheel-highlight"></div>
           <div class="wheel-scroller" id="shelfWheel"></div>
         </div>
 
+        <!-- Büyük - ve + Raf İlerletme Butonları -->
         <div class="step-group">
           <button type="button" class="btn-step-big" id="prevRafBtn">-</button>
           <button type="button" class="btn-step-big" id="nextRafBtn">+</button>
         </div>
       </div>
 
+      <!-- Alt Satır: Sol Tarafta Son Reyon Hafızası -->
       <div class="shelf-bottom-bar">
         <button type="button" class="btn-last-reyon" id="restoreLastReyonBtn">
           Son Reyon: <span id="lastReyonText">YOK</span>
@@ -401,22 +422,25 @@
       </div>
     </div>
 
+    <!-- 2. KART: GENİŞLETİLMİŞ ODAKSIZ SERİ KAMERA, FENER & ELLE BARKOD GİRİŞİ -->
     <div class="card">
       <div class="cam-tap-wrapper" id="camTapArea">
         <div id="reader"></div>
       </div>
       <div class="cam-controls">
         <button type="button" class="btn btn-cam-start" id="startCamBtn">Kamerayı Aç</button>
+        <button type="button" class="btn btn-torch" id="torchBtn">🔦 Fener</button>
         <button type="button" class="btn btn-cam-stop" id="stopCamBtn">Durdur</button>
       </div>
       <div class="status" id="scanStatus">Kamera hazır</div>
 
       <div class="manual-row">
-        <input type="tel" id="manualBarcodeInput" inputmode="numeric" placeholder="Okumayan barkodu yaz..." />
+        <input type="text" id="manualBarcodeInput" placeholder="Okumayan barkodu yaz..." />
         <button type="button" class="btn btn-manual-add" id="manualAddBtn">Ekle</button>
       </div>
     </div>
 
+    <!-- 3. KART: DOSYA ÇIKTILARI -->
     <div class="card">
       <label>DOSYA ÇIKTILARI AL</label>
       <div class="export-grid">
@@ -425,6 +449,7 @@
       </div>
     </div>
 
+    <!-- 4. KART: OKUTULAN LİSTE -->
     <div class="card">
       <div class="list-header">
         <div>Okutulanlar <span class="badge" id="countBadge">0</span></div>
@@ -437,6 +462,7 @@
     </div>
   </div>
 
+  <!-- Tekil Düzenleme Penceresi -->
   <div class="modal-overlay" id="editModal">
     <div class="modal-box">
       <h3>Kaydı Düzenle</h3>
@@ -459,6 +485,7 @@
     </div>
   </div>
 
+  <!-- Buradan Sonrasını Taşı Penceresi -->
   <div class="modal-overlay" id="fromHereModal">
     <div class="modal-box">
       <h3 style="color: #0ea5e9;">Bu Üründen Sonrasını Taşı</h3>
@@ -510,6 +537,7 @@
     let scannedItems = JSON.parse(localStorage.getItem("magaza_barkod_listesi") || "[]");
     let html5QrCode = null;
     let isScanning = false;
+    let isTorchOn = false;
     let lastScannedCode = "";
     let lastScannedTime = 0;
     let editingIndex = -1;
@@ -541,23 +569,23 @@
     const countBadge = document.getElementById("countBadge");
     const toggleListBtn = document.getElementById("toggleListBtn");
     const manualBarcodeInput = document.getElementById("manualBarcodeInput");
+    const torchBtn = document.getElementById("torchBtn");
 
-    function normalizeShelfCode(str) {
+    function normalizeAsciiDash(str) {
       return String(str || "")
         .toUpperCase()
-        .replace(/[\u2010-\u2015\u2212\uFE58\uFE63\uFF0D]/g, "-")
-        .replace(/\s+/g, "")
-        .slice(0, 7);
+        .replace(/[‐-―−﹘﹣－]/g, "-")
+        .replace(/\s+/g, "");
     }
 
     function getFullShelfCode() {
-      return normalizeShelfCode(currentSide + currentGW + currentBlock + "-" + currentShelf);
+      return normalizeAsciiDash(currentSide + currentGW + currentBlock + "-" + currentShelf);
     }
 
     function recordPreviousReyon(oldCode) {
       const newCode = getFullShelfCode();
       if (oldCode && oldCode !== newCode) {
-        previousReyon = normalizeShelfCode(oldCode);
+        previousReyon = oldCode;
         localStorage.setItem("onceki_reyon", previousReyon);
       }
       lastReyonText.textContent = previousReyon || "YOK";
@@ -716,8 +744,7 @@
     });
 
     function applyCodeToWheel(codeStr) {
-      const cleanCode = normalizeShelfCode(codeStr);
-      const m = cleanCode.match(/^([AB])([GW])([1-9]?)-(\d{1,2})$/);
+      const m = normalizeAsciiDash(codeStr).match(/^([AB])([GW])([1-9]?)-(\d{1,2})$/);
       if (m) {
         const old = getFullShelfCode();
         currentSide = m[1];
@@ -784,11 +811,11 @@
 
     function addBarcodeEntry(code, isManual = false) {
       const currentReyon = getFullShelfCode();
-      const cleanCode = code.trim();
+      const cleanCode = String(code || "").trim().toUpperCase();
       if (!cleanCode) return false;
 
       const isDuplicate = scannedItems.some(
-        (x) => normalizeShelfCode(x.reyon) === currentReyon && x.barcode === cleanCode
+        (x) => normalizeAsciiDash(x.reyon) === currentReyon && x.barcode === cleanCode
       );
       if (isDuplicate) {
         scanStatus.textContent = "Uyarı - Bu rafta zaten kayıtlı: " + cleanCode;
@@ -867,7 +894,7 @@
       scannedItems.slice().reverse().forEach((item, revIndex) => {
         const realIndex = scannedItems.length - 1 - revIndex;
         const qtyVal = item.qty || 1;
-        const cleanReyon = normalizeShelfCode(item.reyon);
+        const cleanReyon = normalizeAsciiDash(item.reyon);
         const li = document.createElement("li");
         li.innerHTML =
           '<div class="item-info">' +
@@ -903,7 +930,7 @@
     });
 
     document.getElementById("saveFromHereBtn").addEventListener("click", () => {
-      const targetReyon = normalizeShelfCode(fromHereReyonInput.value);
+      const targetReyon = normalizeAsciiDash(fromHereReyonInput.value).slice(0, 7);
       if (!targetReyon) {
         alert("Lütfen hedef shelf kodunu girin.");
         return;
@@ -927,7 +954,7 @@
 
     window.openEditModal = function(index) {
       editingIndex = index;
-      editReyonInput.value = normalizeShelfCode(scannedItems[index].reyon);
+      editReyonInput.value = normalizeAsciiDash(scannedItems[index].reyon);
       editBarcodeInput.value = scannedItems[index].barcode;
       editQtyInput.value = scannedItems[index].qty || 1;
       editModal.style.display = "flex";
@@ -940,8 +967,8 @@
 
     document.getElementById("saveEditBtn").addEventListener("click", () => {
       if (editingIndex > -1) {
-        const newReyon = normalizeShelfCode(editReyonInput.value);
-        const newBarcode = editBarcodeInput.value.trim();
+        const newReyon = normalizeAsciiDash(editReyonInput.value).slice(0, 7);
+        const newBarcode = editBarcodeInput.value.trim().toUpperCase();
         const newQty = Math.max(1, parseInt(editQtyInput.value, 10) || 1);
         if (!newReyon || !newBarcode) {
           alert("Shelf kodu ve barkod boş bırakılamaz.");
@@ -993,6 +1020,54 @@
       } catch (e) {}
     }
 
+    // Manuel Fener (Flaş) Açma / Kapama Kontrolü
+    function updateTorchUI(on) {
+      isTorchOn = on;
+      torchBtn.classList.toggle("torch-on", isTorchOn);
+      torchBtn.textContent = isTorchOn ? "🔦 Açık" : "🔦 Fener";
+    }
+
+    torchBtn.addEventListener("click", async () => {
+      unlockAudio();
+      if (!isScanning) {
+        scanStatus.textContent = "Feneri açmak için önce kamerayı açın.";
+        return;
+      }
+      try {
+        const videoElem = document.querySelector("#reader video");
+        if (!videoElem || !videoElem.srcObject) return;
+        const track = videoElem.srcObject.getVideoTracks()[0];
+        if (!track) return;
+
+        const targetState = !isTorchOn;
+        await track.applyConstraints({
+          advanced: [{ torch: targetState }]
+        });
+        updateTorchUI(targetState);
+        playBeep(targetState ? 1100 : 850, 0.06);
+        if (navigator.vibrate) navigator.vibrate(30);
+      } catch (e) {
+        scanStatus.textContent = "Bu cihaz/tarayıcı fener kontrolünü desteklemiyor.";
+      }
+    });
+
+    function getSupportedBarcodeFormats() {
+      if (typeof Html5QrcodeSupportedFormats === "undefined") return undefined;
+      const F = Html5QrcodeSupportedFormats;
+      return [
+        F.EAN_13,
+        F.EAN_8,
+        F.CODE_128,
+        F.CODE_39,
+        F.CODE_93,
+        F.ITF,
+        F.UPC_A,
+        F.UPC_E,
+        F.CODABAR,
+        F.QR_CODE
+      ].filter((x) => x !== undefined);
+    }
+
     document.getElementById("startCamBtn").addEventListener("click", async () => {
       unlockAudio();
       if (isScanning) return;
@@ -1006,9 +1081,12 @@
 
       try {
         if (!html5QrCode) {
-          html5QrCode = new Html5Qrcode("reader", {
-            useBarCodeDetectorIfSupported: true
-          });
+          const formats = getSupportedBarcodeFormats();
+          const initOpts = { useBarCodeDetectorIfSupported: true };
+          if (formats && formats.length > 0) {
+            initOpts.formatsToSupport = formats;
+          }
+          html5QrCode = new Html5Qrcode("reader", initOpts);
         }
 
         const scanConfig = {
@@ -1052,6 +1130,7 @@
         }
 
         isScanning = true;
+        updateTorchUI(false);
         playBeep(800, 0.08);
         scanStatus.textContent = "Kamera aktif (" + getFullShelfCode() + ")";
         setTimeout(disableAutoFocus, 300);
@@ -1065,10 +1144,16 @@
     document.getElementById("stopCamBtn").addEventListener("click", async () => {
       if (html5QrCode && isScanning) {
         try {
+          if (isTorchOn) {
+            const videoElem = document.querySelector("#reader video");
+            const track = videoElem && videoElem.srcObject && videoElem.srcObject.getVideoTracks()[0];
+            if (track) await track.applyConstraints({ advanced: [{ torch: false }] });
+          }
           await html5QrCode.stop();
           html5QrCode.clear();
         } catch (e) {}
         isScanning = false;
+        updateTorchUI(false);
         scanStatus.textContent = "Kamera durduruldu.";
       }
     });
@@ -1091,14 +1176,14 @@
 
     document.getElementById("downloadShelfBtn").addEventListener("click", () => {
       const lines = scannedItems
-        .map((item) => "S," + normalizeShelfCode(item.reyon) + "," + item.barcode.trim())
+        .map((item) => "S," + normalizeAsciiDash(item.reyon) + "," + String(item.barcode || "").trim())
         .join("\r\n");
       downloadTxtFile("shelf.txt", lines);
     });
 
     document.getElementById("downloadEtiketBtn").addEventListener("click", () => {
       const lines = scannedItems
-        .map((item) => item.barcode.trim() + "," + (item.qty || 1))
+        .map((item) => String(item.barcode || "").trim() + "," + (item.qty || 1))
         .join("\r\n");
       downloadTxtFile("etiket.txt", lines);
     });
