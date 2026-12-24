@@ -422,7 +422,7 @@
       </div>
     </div>
 
-    <!-- 2. KART: GENİŞLETİLMİŞ ODAKSIZ SERİ KAMERA, FENER & ELLE BARKOD GİRİŞİ -->
+    <!-- 2. KART: TURBO ODAKSIZ SERİ KAMERA, FENER & ELLE BARKOD GİRİŞİ -->
     <div class="card">
       <div class="cam-tap-wrapper" id="camTapArea">
         <div id="reader"></div>
@@ -995,7 +995,7 @@
 
     function onBarcodeDetected(decodedText) {
       const now = Date.now();
-      if (decodedText === lastScannedCode && now - lastScannedTime < 1500) return;
+      if (decodedText === lastScannedCode && now - lastScannedTime < 1200) return;
       lastScannedCode = decodedText;
       lastScannedTime = now;
       addBarcodeEntry(decodedText, false);
@@ -1020,7 +1020,6 @@
       } catch (e) {}
     }
 
-    // Manuel Fener (Flaş) Açma / Kapama Kontrolü
     function updateTorchUI(on) {
       isTorchOn = on;
       torchBtn.classList.toggle("torch-on", isTorchOn);
@@ -1051,7 +1050,8 @@
       }
     });
 
-    function getSupportedBarcodeFormats() {
+    // Sadece Mağaza Çizgili Barkod Formatları (2D yükü sıfırlandı -> Turbo Hız)
+    function getFastRetailFormats() {
       if (typeof Html5QrcodeSupportedFormats === "undefined") return undefined;
       const F = Html5QrcodeSupportedFormats;
       return [
@@ -1059,12 +1059,9 @@
         F.EAN_8,
         F.CODE_128,
         F.CODE_39,
-        F.CODE_93,
         F.ITF,
         F.UPC_A,
-        F.UPC_E,
-        F.CODABAR,
-        F.QR_CODE
+        F.UPC_E
       ].filter((x) => x !== undefined);
     }
 
@@ -1077,11 +1074,11 @@
         return;
       }
 
-      scanStatus.textContent = "Kamera başlatılıyor...";
+      scanStatus.textContent = "Turbo kamera başlatılıyor...";
 
       try {
         if (!html5QrCode) {
-          const formats = getSupportedBarcodeFormats();
+          const formats = getFastRetailFormats();
           const initOpts = { useBarCodeDetectorIfSupported: true };
           if (formats && formats.length > 0) {
             initOpts.formatsToSupport = formats;
@@ -1090,18 +1087,18 @@
         }
 
         const scanConfig = {
-          fps: 20,
+          fps: 30,
           qrbox: function(viewfinderWidth, viewfinderHeight) {
             return {
-              width: Math.floor(viewfinderWidth * 0.88),
+              width: Math.floor(viewfinderWidth * 0.90),
               height: Math.floor(viewfinderHeight * 0.72)
             };
           },
           disableFlip: true,
           videoConstraints: {
             facingMode: "environment",
-            width: { ideal: 1280 },
-            height: { ideal: 720 },
+            width: { ideal: 1920 },
+            height: { ideal: 1080 },
             focusMode: "manual"
           }
         };
@@ -1115,9 +1112,9 @@
             await html5QrCode.start(
               backCam,
               {
-                fps: 20,
+                fps: 30,
                 qrbox: function(w, h) {
-                  return { width: Math.floor(w * 0.88), height: Math.floor(h * 0.72) };
+                  return { width: Math.floor(w * 0.90), height: Math.floor(h * 0.72) };
                 },
                 disableFlip: true
               },
@@ -1133,7 +1130,7 @@
         updateTorchUI(false);
         playBeep(800, 0.08);
         scanStatus.textContent = "Kamera aktif (" + getFullShelfCode() + ")";
-        setTimeout(disableAutoFocus, 300);
+        setTimeout(disableAutoFocus, 250);
       } catch (err) {
         isScanning = false;
         const errMsg = (err && err.message) ? err.message : String(err);
