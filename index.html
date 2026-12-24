@@ -50,7 +50,6 @@
     }
     .btn:active { transform: scale(0.97); }
 
-    /* Sıfır Klavyeli Tamburlu (Tekerlekli) SHELF Kontrol Paneli */
     .shelf-top-bar {
       display: flex;
       justify-content: space-between;
@@ -78,7 +77,6 @@
       height: 68px;
     }
 
-    /* A / B Ayrı Bölge Butonları */
     .side-col {
       display: flex;
       flex-direction: column;
@@ -107,7 +105,6 @@
       border-color: #fbbf24;
     }
 
-    /* Çift Dokunuşla G / W Harf Tuşu */
     .gw-btn {
       width: 46px;
       height: 100%;
@@ -137,7 +134,6 @@
       margin-top: 1px;
     }
 
-    /* Dönen Tekerlek (Drum Wheel) Yapısı */
     .wheel-wrapper {
       position: relative;
       width: 58px;
@@ -194,9 +190,13 @@
       font-weight: 900;
       color: #94a3b8;
       user-select: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100%;
+      line-height: 1;
     }
 
-    /* Büyük + ve - Raf Butonları */
     .step-group {
       display: flex;
       gap: 6px;
@@ -222,7 +222,6 @@
       color: #052e16;
     }
 
-    /* Alt Satır: Sol Tarafta Son Reyon Hafızası */
     .shelf-bottom-bar {
       display: flex;
       align-items: center;
@@ -253,7 +252,6 @@
       border-color: #38bdf8;
     }
 
-    /* Genişletilmiş ve Odaksız Seri Kamera Alanı */
     .cam-tap-wrapper {
       position: relative;
       width: 100%;
@@ -361,7 +359,6 @@
 </head>
 <body>
   <div class="container">
-    <!-- 1. KART: SIFIR KLAVYELİ TAMBURLU SHELF KODU SEÇİCİ -->
     <div class="card">
       <div class="shelf-top-bar">
         <label>SHELF KODU</label>
@@ -369,19 +366,16 @@
       </div>
 
       <div class="drum-shelf-row">
-        <!-- A / B Ayrı Tuşlar -->
         <div class="side-col">
           <button type="button" class="side-btn active-a" id="sideABtn">A</button>
           <button type="button" class="side-btn" id="sideBBtn">B</button>
         </div>
 
-        <!-- G / W Çift Tıklamalı Harf Butonu -->
         <button type="button" class="gw-btn" id="gwToggleBtn" title="W yapmak için 2 kere dokunun">
           <span id="gwChar">G</span>
           <span class="gw-hint">2x W</span>
         </button>
 
-        <!-- 1. Tekerlek: Blok Numarası (Boş, 1..9) -->
         <div class="wheel-wrapper">
           <div class="wheel-highlight"></div>
           <div class="wheel-scroller" id="blockWheel"></div>
@@ -389,20 +383,17 @@
 
         <div class="dash-sep">-</div>
 
-        <!-- 2. Tekerlek: Raf Numarası (1..16) -->
         <div class="wheel-wrapper">
           <div class="wheel-highlight"></div>
           <div class="wheel-scroller" id="shelfWheel"></div>
         </div>
 
-        <!-- Büyük - ve + Raf İlerletme Butonları -->
         <div class="step-group">
           <button type="button" class="btn-step-big" id="prevRafBtn">-</button>
           <button type="button" class="btn-step-big" id="nextRafBtn">+</button>
         </div>
       </div>
 
-      <!-- Alt Satır: Sol Tarafta Son Reyon Hafızası -->
       <div class="shelf-bottom-bar">
         <button type="button" class="btn-last-reyon" id="restoreLastReyonBtn">
           Son Reyon: <span id="lastReyonText">YOK</span>
@@ -410,7 +401,6 @@
       </div>
     </div>
 
-    <!-- 2. KART: GENİŞLETİLMİŞ ODAKSIZ SERİ KAMERA & ELLE BARKOD GİRİŞİ -->
     <div class="card">
       <div class="cam-tap-wrapper" id="camTapArea">
         <div id="reader"></div>
@@ -427,7 +417,6 @@
       </div>
     </div>
 
-    <!-- 3. KART: DOSYA ÇIKTILARI -->
     <div class="card">
       <label>DOSYA ÇIKTILARI AL</label>
       <div class="export-grid">
@@ -436,7 +425,6 @@
       </div>
     </div>
 
-    <!-- 4. KART: OKUTULAN LİSTE -->
     <div class="card">
       <div class="list-header">
         <div>Okutulanlar <span class="badge" id="countBadge">0</span></div>
@@ -449,7 +437,6 @@
     </div>
   </div>
 
-  <!-- Tekil Düzenleme Penceresi -->
   <div class="modal-overlay" id="editModal">
     <div class="modal-box">
       <h3>Kaydı Düzenle</h3>
@@ -472,7 +459,6 @@
     </div>
   </div>
 
-  <!-- Buradan Sonrasını Taşı Penceresi -->
   <div class="modal-overlay" id="fromHereModal">
     <div class="modal-box">
       <h3 style="color: #0ea5e9;">Bu Üründen Sonrasını Taşı</h3>
@@ -531,7 +517,6 @@
     let sharedAudioCtx = null;
     let isListHidden = false;
 
-    // Tamburlu Shelf Durumu
     const BLOCK_OPTIONS = ["", "1", "2", "3", "4", "5", "6", "7", "8", "9"];
     const SHELF_OPTIONS = Array.from({ length: 16 }, (_, i) => String(i + 1));
 
@@ -557,14 +542,22 @@
     const toggleListBtn = document.getElementById("toggleListBtn");
     const manualBarcodeInput = document.getElementById("manualBarcodeInput");
 
+    function normalizeShelfCode(str) {
+      return String(str || "")
+        .toUpperCase()
+        .replace(/[\u2010-\u2015\u2212\uFE58\uFE63\uFF0D]/g, "-")
+        .replace(/\s+/g, "")
+        .slice(0, 7);
+    }
+
     function getFullShelfCode() {
-      return currentSide + currentGW + currentBlock + "-" + currentShelf;
+      return normalizeShelfCode(currentSide + currentGW + currentBlock + "-" + currentShelf);
     }
 
     function recordPreviousReyon(oldCode) {
       const newCode = getFullShelfCode();
       if (oldCode && oldCode !== newCode) {
-        previousReyon = oldCode;
+        previousReyon = normalizeShelfCode(oldCode);
         localStorage.setItem("onceki_reyon", previousReyon);
       }
       lastReyonText.textContent = previousReyon || "YOK";
@@ -588,7 +581,6 @@
       lastReyonText.textContent = previousReyon || "YOK";
     }
 
-    // Tekerlek (Drum Scroller) Oluşturucu
     const ITEM_HEIGHT = 32;
     let wheelTimers = {};
 
@@ -654,7 +646,6 @@
       }
     });
 
-    // A / B Ayrı Buton Olayları
     sideABtn.addEventListener("click", () => {
       unlockAudio();
       if (currentSide !== "A") {
@@ -679,7 +670,6 @@
       }
     });
 
-    // G Üzerine 2 Kere Basınca W Olsun (Çift Dokunuş Algılayıcı)
     let lastGwTapTime = 0;
     gwToggleBtn.addEventListener("click", () => {
       unlockAudio();
@@ -697,7 +687,6 @@
       }
     });
 
-    // Büyük - ve + Raf Butonları (En son 16'ya kadar)
     document.getElementById("prevRafBtn").addEventListener("click", () => {
       unlockAudio();
       const num = parseInt(currentShelf, 10) || 1;
@@ -726,9 +715,9 @@
       }
     });
 
-    // Son Reyon Hafızasından Tek Dokunuşla Geri Yükleme
     function applyCodeToWheel(codeStr) {
-      const m = codeStr.toUpperCase().match(/^([AB])([GW])([1-9]?)-(\d{1,2})$/);
+      const cleanCode = normalizeShelfCode(codeStr);
+      const m = cleanCode.match(/^([AB])([GW])([1-9]?)-(\d{1,2})$/);
       if (m) {
         const old = getFullShelfCode();
         currentSide = m[1];
@@ -799,7 +788,7 @@
       if (!cleanCode) return false;
 
       const isDuplicate = scannedItems.some(
-        (x) => x.reyon === currentReyon && x.barcode === cleanCode
+        (x) => normalizeShelfCode(x.reyon) === currentReyon && x.barcode === cleanCode
       );
       if (isDuplicate) {
         scanStatus.textContent = "Uyarı - Bu rafta zaten kayıtlı: " + cleanCode;
@@ -878,10 +867,11 @@
       scannedItems.slice().reverse().forEach((item, revIndex) => {
         const realIndex = scannedItems.length - 1 - revIndex;
         const qtyVal = item.qty || 1;
+        const cleanReyon = normalizeShelfCode(item.reyon);
         const li = document.createElement("li");
         li.innerHTML =
           '<div class="item-info">' +
-            '<span class="item-reyon">[' + item.reyon + ']</span>' +
+            '<span class="item-reyon">[' + cleanReyon + ']</span>' +
             '<span>' + item.barcode + '</span>' +
             '<span class="item-qty">' + qtyVal + ' Adet</span>' +
           '</div>' +
@@ -913,7 +903,7 @@
     });
 
     document.getElementById("saveFromHereBtn").addEventListener("click", () => {
-      const targetReyon = fromHereReyonInput.value.toUpperCase().replace(/\s+/g, "").slice(0, 7);
+      const targetReyon = normalizeShelfCode(fromHereReyonInput.value);
       if (!targetReyon) {
         alert("Lütfen hedef shelf kodunu girin.");
         return;
@@ -937,7 +927,7 @@
 
     window.openEditModal = function(index) {
       editingIndex = index;
-      editReyonInput.value = scannedItems[index].reyon;
+      editReyonInput.value = normalizeShelfCode(scannedItems[index].reyon);
       editBarcodeInput.value = scannedItems[index].barcode;
       editQtyInput.value = scannedItems[index].qty || 1;
       editModal.style.display = "flex";
@@ -950,7 +940,7 @@
 
     document.getElementById("saveEditBtn").addEventListener("click", () => {
       if (editingIndex > -1) {
-        const newReyon = editReyonInput.value.toUpperCase().replace(/\s+/g, "").slice(0, 7);
+        const newReyon = normalizeShelfCode(editReyonInput.value);
         const newBarcode = editBarcodeInput.value.trim();
         const newQty = Math.max(1, parseInt(editQtyInput.value, 10) || 1);
         if (!newReyon || !newBarcode) {
@@ -1100,12 +1090,16 @@
     }
 
     document.getElementById("downloadShelfBtn").addEventListener("click", () => {
-      const lines = scannedItems.map((item) => "S," + item.reyon + "," + item.barcode).join("\r\n");
+      const lines = scannedItems
+        .map((item) => "S," + normalizeShelfCode(item.reyon) + "," + item.barcode.trim())
+        .join("\r\n");
       downloadTxtFile("shelf.txt", lines);
     });
 
     document.getElementById("downloadEtiketBtn").addEventListener("click", () => {
-      const lines = scannedItems.map((item) => item.barcode + "," + (item.qty || 1)).join("\r\n");
+      const lines = scannedItems
+        .map((item) => item.barcode.trim() + "," + (item.qty || 1))
+        .join("\r\n");
       downloadTxtFile("etiket.txt", lines);
     });
 
