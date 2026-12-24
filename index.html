@@ -50,7 +50,67 @@
     }
     .btn:active { transform: scale(0.97); }
 
-    /* Genişletilmiş ve Tam Görüntü Veren Kamera Alanı */
+    /* Kompakt Akıllı SHELF Satırı */
+    .shelf-control-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+    .side-toggle {
+      display: flex;
+      background: #0f172a;
+      border: 2px solid #334155;
+      border-radius: 8px;
+      overflow: hidden;
+      flex-shrink: 0;
+    }
+    .side-btn {
+      border: none;
+      background: transparent;
+      color: #94a3b8;
+      font-size: 16px;
+      font-weight: 800;
+      padding: 9px 13px;
+      cursor: pointer;
+    }
+    .side-btn.active-a {
+      background: #0284c7;
+      color: #ffffff;
+    }
+    .side-btn.active-b {
+      background: #f59e0b;
+      color: #451a03;
+    }
+    .shelf-input-compact {
+      width: 118px !important;
+      flex-shrink: 0;
+      text-align: center;
+      padding: 9px 6px !important;
+      font-size: 18px !important;
+      letter-spacing: 0.5px;
+    }
+    .raf-step-group {
+      display: flex;
+      gap: 5px;
+      flex: 1;
+    }
+    .btn-raf-step {
+      flex: 1;
+      background: #334155;
+      color: #f8fafc;
+      border: 1px solid #475569;
+      border-radius: 8px;
+      padding: 10px 4px;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+    }
+    .btn-raf-step:active {
+      background: #22c55e;
+      color: #052e16;
+    }
+
+    /* Genişletilmiş ve Odaksız Seri Kamera Alanı */
     .cam-tap-wrapper {
       position: relative;
       width: 100%;
@@ -158,10 +218,25 @@
 </head>
 <body>
   <div class="container">
-    <!-- 1. KART: SHELF KODU -->
+    <!-- 1. KART: AKILLI A/B VE SIRALI RAF GEÇİŞLİ SHELF KODU -->
     <div class="card">
       <label for="reyonInput">SHELF KODU</label>
-      <input type="text" id="reyonInput" placeholder="AG7-5" />
+      <div class="shelf-control-row">
+        <!-- Tek Dokunuşla A / B Bölge Değiştirici -->
+        <div class="side-toggle">
+          <button type="button" class="side-btn" id="sideABtn">A</button>
+          <button type="button" class="side-btn" id="sideBBtn">B</button>
+        </div>
+
+        <!-- En Fazla 7 Karakterlik Kısa Shelf Kutusu -->
+        <input type="text" id="reyonInput" class="shelf-input-compact" maxlength="7" placeholder="AG12-10" />
+
+        <!-- Sıralı Raf İlerletme / Geri Alma Butonları -->
+        <div class="raf-step-group">
+          <button type="button" class="btn-raf-step" id="prevRafBtn" title="Önceki rafa geç">-1</button>
+          <button type="button" class="btn-raf-step" id="nextRafBtn" title="Sonraki rafa geç">+1</button>
+        </div>
+      </div>
     </div>
 
     <!-- 2. KART: GENİŞLETİLMİŞ ODAKSIZ SERİ KAMERA & ELLE BARKOD GİRİŞİ -->
@@ -209,7 +284,7 @@
       <h3>Kaydı Düzenle</h3>
       <div class="modal-group">
         <label>SHELF KODU</label>
-        <input type="text" id="editReyonInput" />
+        <input type="text" id="editReyonInput" maxlength="7" />
       </div>
       <div class="modal-group">
         <label>BARKOD NUMARASI</label>
@@ -233,7 +308,7 @@
       <p id="fromHereInfo" style="font-size: 12px; color: #cbd5e1; margin-top: 0;"></p>
       <div class="modal-group">
         <label>YENİ SHELF KODU (Örn: AG7-1)</label>
-        <input type="text" id="fromHereReyonInput" placeholder="AG7-1" />
+        <input type="text" id="fromHereReyonInput" maxlength="7" placeholder="AG7-1" />
       </div>
       <div class="modal-actions">
         <button type="button" class="btn btn-cancel" id="cancelFromHereBtn">İptal</button>
@@ -286,17 +361,83 @@
     let isListHidden = false;
 
     const reyonInput = document.getElementById("reyonInput");
+    const sideABtn = document.getElementById("sideABtn");
+    const sideBBtn = document.getElementById("sideBBtn");
     const scanStatus = document.getElementById("scanStatus");
     const itemList = document.getElementById("itemList");
     const countBadge = document.getElementById("countBadge");
     const toggleListBtn = document.getElementById("toggleListBtn");
     const manualBarcodeInput = document.getElementById("manualBarcodeInput");
 
-    reyonInput.value = localStorage.getItem("aktif_reyon") || "";
+    function updateSideButtons() {
+      const val = reyonInput.value.toUpperCase();
+      sideABtn.classList.remove("active-a");
+      sideBBtn.classList.remove("active-b");
+      if (val.startsWith("B")) {
+        sideBBtn.classList.add("active-b");
+      } else {
+        sideABtn.classList.add("active-a");
+      }
+    }
+
+    function setReyonValue(newVal) {
+      const clean = newVal.toUpperCase().replace(/\s+/g, "").slice(0, 7);
+      reyonInput.value = clean;
+      localStorage.setItem("aktif_reyon", clean);
+      updateSideButtons();
+    }
+
+    // Başlangıç değeri
+    const savedReyon = localStorage.getItem("aktif_reyon") || "AG1-1";
+    setReyonValue(savedReyon);
+
     reyonInput.addEventListener("input", () => {
-      reyonInput.value = reyonInput.value.toUpperCase().replace(/\s+/g, "");
-      localStorage.setItem("aktif_reyon", reyonInput.value);
+      setReyonValue(reyonInput.value);
     });
+
+    // Tek Dokunuşla A / B Taraf Geçişi (Örn: AG7-11 <-> BG7-11)
+    function switchSide(targetSide) {
+      unlockAudio();
+      let val = reyonInput.value.trim().toUpperCase();
+      if (!val) {
+        val = targetSide + "G1-1";
+      } else if (/^[AB]/.test(val)) {
+        val = targetSide + val.slice(1);
+      } else {
+        val = targetSide + val;
+      }
+      setReyonValue(val);
+      playBeep(1050, 0.08);
+      scanStatus.textContent = "Bölge seçildi: " + reyonInput.value;
+    }
+
+    sideABtn.addEventListener("click", () => switchSide("A"));
+    sideBBtn.addEventListener("click", () => switchSide("B"));
+
+    // Sıralı Raf Artırma / Azaltma (-1 / +1) (Örn: AG7-11 -> AG7-12)
+    function stepShelfNumber(delta) {
+      unlockAudio();
+      let val = reyonInput.value.trim().toUpperCase();
+      if (!val) {
+        setReyonValue("AG1-1");
+        return;
+      }
+      const match = val.match(/^(.*?)(\d+)$/);
+      if (match) {
+        const prefix = match[1];
+        const currentNum = parseInt(match[2], 10);
+        const nextNum = Math.max(1, currentNum + delta);
+        setReyonValue(prefix + nextNum);
+        playBeep(delta > 0 ? 1150 : 850, 0.08);
+        if (navigator.vibrate) navigator.vibrate(40);
+        scanStatus.textContent = "Aktif Raf: " + reyonInput.value;
+      } else {
+        setReyonValue(val + "-1");
+      }
+    }
+
+    document.getElementById("prevRafBtn").addEventListener("click", () => stepShelfNumber(-1));
+    document.getElementById("nextRafBtn").addEventListener("click", () => stepShelfNumber(1));
 
     toggleListBtn.addEventListener("click", () => {
       isListHidden = !isListHidden;
@@ -463,7 +604,7 @@
     });
 
     document.getElementById("saveFromHereBtn").addEventListener("click", () => {
-      const targetReyon = fromHereReyonInput.value.toUpperCase().replace(/\s+/g, "");
+      const targetReyon = fromHereReyonInput.value.toUpperCase().replace(/\s+/g, "").slice(0, 7);
       if (!targetReyon) {
         alert("Lütfen hedef shelf kodunu girin.");
         return;
@@ -472,8 +613,7 @@
         for (let i = fromHereIndex; i < scannedItems.length; i++) {
           scannedItems[i].reyon = targetReyon;
         }
-        reyonInput.value = targetReyon;
-        localStorage.setItem("aktif_reyon", targetReyon);
+        setReyonValue(targetReyon);
         saveAndRender();
         scanStatus.textContent = (scannedItems.length - fromHereIndex) + " ürün " + targetReyon + " koduna taşındı.";
       }
@@ -501,7 +641,7 @@
 
     document.getElementById("saveEditBtn").addEventListener("click", () => {
       if (editingIndex > -1) {
-        const newReyon = editReyonInput.value.toUpperCase().replace(/\s+/g, "");
+        const newReyon = editReyonInput.value.toUpperCase().replace(/\s+/g, "").slice(0, 7);
         const newBarcode = editBarcodeInput.value.trim();
         const newQty = Math.max(1, parseInt(editQtyInput.value, 10) || 1);
         if (!newReyon || !newBarcode) {
@@ -535,7 +675,6 @@
       addBarcodeEntry(decodedText, false);
     }
 
-    // Odaklama Motorunu Tamamen Devre Dışı Bırak (Sabit Odak / Focus Lock)
     async function disableAutoFocus() {
       try {
         const videoElem = document.querySelector("#reader video");
