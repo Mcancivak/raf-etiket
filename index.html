@@ -44,8 +44,8 @@
     input[type="text"]:focus, input[type="number"]:focus, input[type="tel"]:focus { border-color: #38bdf8; }
     
     .btn {
-      border: none; border-radius: 8px; padding: 11px 10px; font-size: 13px; font-weight: 700;
-      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+      border: none; border-radius: 8px; padding: 11px 14px; font-size: 14px; font-weight: 700;
+      cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 6px;
       transition: transform 0.1s, opacity 0.2s;
     }
     .btn:active { transform: scale(0.97); }
@@ -253,7 +253,7 @@
       border-color: #38bdf8;
     }
 
-    /* Genişletilmiş, Odaksız ve Pinch-to-Zoom Destekli Kamera Alanı */
+    /* Genişletilmiş ve Odaksız Seri Kamera Alanı */
     .cam-tap-wrapper {
       position: relative;
       width: 100%;
@@ -275,8 +275,6 @@
       width: 100% !important;
       height: 215px !important;
       object-fit: cover !important;
-      transform-origin: center center;
-      transition: transform 0.08s ease-out;
       touch-action: pan-y !important;
     }
     #reader__scan_region {
@@ -285,47 +283,20 @@
     }
     #reader__dashboard { display: none !important; }
 
-    .zoom-badge {
-      position: absolute;
-      top: 8px;
-      right: 8px;
-      background: rgba(15, 23, 42, 0.82);
-      border: 1px solid #38bdf8;
-      color: #38bdf8;
-      font-size: 12px;
-      font-weight: 900;
-      padding: 3px 8px;
-      border-radius: 6px;
-      z-index: 15;
-      pointer-events: none;
-      display: none;
-    }
-
-    .cam-controls { display: flex; gap: 5px; margin-top: 8px; }
+    .cam-controls { display: flex; gap: 6px; margin-top: 8px; }
     .btn-cam-start { background: #0284c7; color: white; flex: 1.2; }
-    .btn-cam-stop { background: #475569; color: white; flex: 0.9; }
+    .btn-cam-stop { background: #475569; color: white; flex: 1; }
     .btn-torch {
       background: #334155;
       color: #f8fafc;
       border: 1px solid #475569;
-      flex: 0.9;
+      flex: 1;
     }
     .btn-torch.torch-on {
       background: #facc15;
       color: #422006;
       border-color: #fef08a;
       box-shadow: 0 0 12px rgba(250, 204, 21, 0.45);
-    }
-    .btn-zoom {
-      background: #334155;
-      color: #38bdf8;
-      border: 1px solid #475569;
-      flex: 0.9;
-    }
-    .btn-zoom.zoom-active {
-      background: #0ea5e9;
-      color: #082f49;
-      border-color: #7dd3fc;
     }
     
     .status { font-size: 13px; text-align: center; margin-top: 6px; color: #cbd5e1; min-height: 18px; font-weight: 600; }
@@ -451,15 +422,13 @@
       </div>
     </div>
 
-    <!-- 2. KART: TURBO ODAKSIZ SERİ KAMERA, PINCH ZOOM, FENER & ELLE BARKOD GİRİŞİ -->
+    <!-- 2. KART: TURBO ODAKSIZ SERİ KAMERA, FENER & ELLE BARKOD GİRİŞİ -->
     <div class="card">
       <div class="cam-tap-wrapper" id="camTapArea">
-        <div class="zoom-badge" id="zoomBadge">1.0x</div>
         <div id="reader"></div>
       </div>
       <div class="cam-controls">
         <button type="button" class="btn btn-cam-start" id="startCamBtn">Kamerayı Aç</button>
-        <button type="button" class="btn btn-zoom" id="zoomBtn">🔍 1x</button>
         <button type="button" class="btn btn-torch" id="torchBtn">🔦 Fener</button>
         <button type="button" class="btn btn-cam-stop" id="stopCamBtn">Durdur</button>
       </div>
@@ -569,7 +538,6 @@
     let html5QrCode = null;
     let isScanning = false;
     let isTorchOn = false;
-    let currentZoom = 1.0;
     let lastScannedCode = "";
     let lastScannedTime = 0;
     let editingIndex = -1;
@@ -602,8 +570,6 @@
     const toggleListBtn = document.getElementById("toggleListBtn");
     const manualBarcodeInput = document.getElementById("manualBarcodeInput");
     const torchBtn = document.getElementById("torchBtn");
-    const zoomBtn = document.getElementById("zoomBtn");
-    const zoomBadge = document.getElementById("zoomBadge");
 
     function normalizeAsciiDash(str) {
       return String(str || "")
@@ -882,105 +848,17 @@
       }
     });
 
-    // İki Parmakla Yakınlaştırma (Pinch-to-Zoom) + Tek Dokunuşla Etiket Artırma
     let touchStartY = 0;
-    let initialPinchDistance = 0;
-    let initialPinchZoom = 1.0;
-    let isPinching = false;
     const camTapArea = document.getElementById("camTapArea");
 
-    function getTouchDistance(t1, t2) {
-      const dx = t1.clientX - t2.clientX;
-      const dy = t1.clientY - t2.clientY;
-      return Math.hypot(dx, dy);
-    }
-
-    async function setCameraZoom(targetZoom) {
-      const clamped = Math.min(3.5, Math.max(1.0, Math.round(targetZoom * 10) / 10));
-      currentZoom = clamped;
-
-      zoomBtn.textContent = "🔍 " + currentZoom.toFixed(1).replace(".0", "") + "x";
-      zoomBtn.classList.toggle("zoom-active", currentZoom > 1.0);
-
-      if (currentZoom > 1.0) {
-        zoomBadge.style.display = "block";
-        zoomBadge.textContent = currentZoom.toFixed(1) + "x";
-      } else {
-        zoomBadge.style.display = "none";
-      }
-
-      const videoElem = document.querySelector("#reader video");
-      if (!videoElem) return;
-
-      let hardwareApplied = false;
-      try {
-        if (videoElem.srcObject) {
-          const track = videoElem.srcObject.getVideoTracks()[0];
-          if (track && track.getCapabilities) {
-            const caps = track.getCapabilities();
-            if (caps.zoom) {
-              const hwZoom = Math.min(caps.zoom.max, Math.max(caps.zoom.min, currentZoom));
-              await track.applyConstraints({ advanced: [{ zoom: hwZoom }] });
-              hardwareApplied = true;
-            }
-          }
-        }
-      } catch (e) {}
-
-      // Donanım zoom yoksa veya desteklemiyorsa görsel ölçekleme uygula
-      if (!hardwareApplied) {
-        videoElem.style.transform = "scale(" + currentZoom + ")";
-      } else {
-        videoElem.style.transform = "scale(1)";
-      }
-    }
-
-    zoomBtn.addEventListener("click", async () => {
-      unlockAudio();
-      if (!isScanning) {
-        scanStatus.textContent = "Yakınlaştırmak için önce kamerayı açın.";
-        return;
-      }
-      let nextZoom = 1.0;
-      if (currentZoom < 1.5) nextZoom = 1.5;
-      else if (currentZoom < 2.2) nextZoom = 2.5;
-      else nextZoom = 1.0;
-
-      await setCameraZoom(nextZoom);
-      playBeep(nextZoom > 1 ? 1050 : 850, 0.06);
-      if (navigator.vibrate) navigator.vibrate(25);
-    });
-
     camTapArea.addEventListener("touchstart", (e) => {
-      if (e.touches && e.touches.length === 2) {
-        isPinching = true;
-        initialPinchDistance = getTouchDistance(e.touches[0], e.touches[1]);
-        initialPinchZoom = currentZoom;
-      } else if (e.touches && e.touches.length === 1) {
-        isPinching = false;
+      if (e.touches && e.touches.length > 0) {
         touchStartY = e.touches[0].clientY;
       }
     }, { passive: true });
 
-    camTapArea.addEventListener("touchmove", (e) => {
-      if (isPinching && e.touches && e.touches.length === 2 && isScanning) {
-        e.preventDefault();
-        const dist = getTouchDistance(e.touches[0], e.touches[1]);
-        if (initialPinchDistance > 0) {
-          const scaleRatio = dist / initialPinchDistance;
-          setCameraZoom(initialPinchZoom * scaleRatio);
-        }
-      }
-    }, { passive: false });
-
     camTapArea.addEventListener("touchend", (e) => {
-      if (isPinching) {
-        if (!e.touches || e.touches.length < 2) {
-          setTimeout(() => { isPinching = false; }, 120);
-        }
-        return;
-      }
-      if (e.changedTouches && e.changedTouches.length === 1) {
+      if (e.changedTouches && e.changedTouches.length > 0) {
         const moveY = Math.abs(e.changedTouches[0].clientY - touchStartY);
         if (moveY < 10) {
           incrementLastItemQty();
@@ -1172,6 +1050,7 @@
       }
     });
 
+    // Sadece Mağaza Çizgili Barkod Formatları (2D yükü sıfırlandı -> Turbo Hız)
     function getFastRetailFormats() {
       if (typeof Html5QrcodeSupportedFormats === "undefined") return undefined;
       const F = Html5QrcodeSupportedFormats;
@@ -1249,7 +1128,6 @@
 
         isScanning = true;
         updateTorchUI(false);
-        await setCameraZoom(1.0);
         playBeep(800, 0.08);
         scanStatus.textContent = "Kamera aktif (" + getFullShelfCode() + ")";
         setTimeout(disableAutoFocus, 250);
@@ -1273,10 +1151,6 @@
         } catch (e) {}
         isScanning = false;
         updateTorchUI(false);
-        currentZoom = 1.0;
-        zoomBadge.style.display = "none";
-        zoomBtn.textContent = "🔍 1x";
-        zoomBtn.classList.remove("zoom-active");
         scanStatus.textContent = "Kamera durduruldu.";
       }
     });
