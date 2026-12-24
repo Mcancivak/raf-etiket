@@ -50,11 +50,11 @@
     }
     .btn:active { transform: scale(0.97); }
 
-    /* Kompakt Kamera Alanı */
+    /* Genişletilmiş ve Tam Görüntü Veren Kamera Alanı */
     .cam-tap-wrapper {
       position: relative;
       width: 100%;
-      height: 155px;
+      height: 225px;
       border-radius: 10px;
       overflow: hidden;
       background: #000;
@@ -64,18 +64,18 @@
     }
     #reader {
       width: 100% !important;
-      height: 155px !important;
+      height: 225px !important;
       border: none !important;
       touch-action: pan-y !important;
     }
     #reader video {
       width: 100% !important;
-      height: 155px !important;
+      height: 225px !important;
       object-fit: cover !important;
       touch-action: pan-y !important;
     }
     #reader__scan_region {
-      min-height: 155px !important;
+      min-height: 225px !important;
       touch-action: pan-y !important;
     }
     #reader__dashboard { display: none !important; }
@@ -86,7 +86,6 @@
     
     .status { font-size: 13px; text-align: center; margin-top: 6px; color: #cbd5e1; min-height: 18px; font-weight: 600; }
 
-    /* Tek Satır Kompakt Elle Barkod Girişi */
     .manual-row {
       display: flex;
       gap: 6px;
@@ -165,7 +164,7 @@
       <input type="text" id="reyonInput" placeholder="AG7-5" />
     </div>
 
-    <!-- 2. KART: KOMPAKT KAMERA & ELLE BARKOD GİRİŞİ -->
+    <!-- 2. KART: GENİŞLETİLMİŞ ODAKSIZ SERİ KAMERA & ELLE BARKOD GİRİŞİ -->
     <div class="card">
       <div class="cam-tap-wrapper" id="camTapArea">
         <div id="reader"></div>
@@ -176,7 +175,6 @@
       </div>
       <div class="status" id="scanStatus">Kamera hazır</div>
 
-      <!-- Tek Satır Elle Barkod Girişi -->
       <div class="manual-row">
         <input type="tel" id="manualBarcodeInput" inputmode="numeric" placeholder="Okumayan barkodu yaz..." />
         <button type="button" class="btn btn-manual-add" id="manualAddBtn">Ekle</button>
@@ -339,7 +337,6 @@
       } catch (e) {}
     }
 
-    // Ortak Barkod Ekleme Fonksiyonu (Kamera ve Elle Giriş İçin)
     function addBarcodeEntry(code, isManual = false) {
       const currentReyon = reyonInput.value.trim();
       if (!currentReyon) {
@@ -368,7 +365,6 @@
       return true;
     }
 
-    // Elle Barkod Ekleme Butonu ve Enter Tuşu
     function handleManualAdd() {
       unlockAudio();
       const val = manualBarcodeInput.value;
@@ -386,7 +382,6 @@
       }
     });
 
-    // Kameraya dokununca etiket adedini artır
     let touchStartY = 0;
     const camTapArea = document.getElementById("camTapArea");
 
@@ -540,15 +535,22 @@
       addBarcodeEntry(decodedText, false);
     }
 
-    async function lockSteadyCameraFocus() {
+    // Odaklama Motorunu Tamamen Devre Dışı Bırak (Sabit Odak / Focus Lock)
+    async function disableAutoFocus() {
       try {
         const videoElem = document.querySelector("#reader video");
         if (!videoElem || !videoElem.srcObject) return;
         const track = videoElem.srcObject.getVideoTracks()[0];
         if (!track || !track.getCapabilities) return;
         const caps = track.getCapabilities();
-        if (caps.focusMode && caps.focusMode.includes("continuous")) {
-          await track.applyConstraints({ advanced: [{ focusMode: "continuous" }] });
+        if (caps.focusMode) {
+          if (caps.focusMode.includes("manual")) {
+            await track.applyConstraints({ advanced: [{ focusMode: "manual", focusDistance: 0.25 }] });
+          } else if (caps.focusMode.includes("fixed")) {
+            await track.applyConstraints({ advanced: [{ focusMode: "fixed" }] });
+          } else if (caps.focusMode.includes("single-shot")) {
+            await track.applyConstraints({ advanced: [{ focusMode: "single-shot" }] });
+          }
         }
       } catch (e) {}
     }
@@ -573,26 +575,46 @@
 
       try {
         if (!html5QrCode) {
-          html5QrCode = new Html5Qrcode("reader");
+          html5QrCode = new Html5Qrcode("reader", {
+            useBarCodeDetectorIfSupported: true
+          });
         }
-        const config = {
-          fps: 15,
-          qrbox: { width: 240, height: 100 },
+
+        const scanConfig = {
+          fps: 20,
+          qrbox: function(viewfinderWidth, viewfinderHeight) {
+            return {
+              width: Math.floor(viewfinderWidth * 0.88),
+              height: Math.floor(viewfinderHeight * 0.72)
+            };
+          },
           disableFlip: true,
           videoConstraints: {
             facingMode: "environment",
             width: { ideal: 1280 },
-            height: { ideal: 720 }
+            height: { ideal: 720 },
+            focusMode: "manual"
           }
         };
 
         try {
-          await html5QrCode.start({ facingMode: "environment" }, config, onBarcodeDetected, () => {});
+          await html5QrCode.start({ facingMode: "environment" }, scanConfig, onBarcodeDetected, () => {});
         } catch (firstErr) {
           const cameras = await Html5Qrcode.getCameras();
           if (cameras && cameras.length > 0) {
             const backCam = cameras[cameras.length - 1].id;
-            await html5QrCode.start(backCam, { fps: 15, qrbox: { width: 240, height: 100 }, disableFlip: true }, onBarcodeDetected, () => {});
+            await html5QrCode.start(
+              backCam,
+              {
+                fps: 20,
+                qrbox: function(w, h) {
+                  return { width: Math.floor(w * 0.88), height: Math.floor(h * 0.72) };
+                },
+                disableFlip: true
+              },
+              onBarcodeDetected,
+              () => {}
+            );
           } else {
             throw firstErr;
           }
@@ -601,7 +623,7 @@
         isScanning = true;
         playBeep(800, 0.08);
         scanStatus.textContent = "Kamera aktif, barkodu gösterin...";
-        setTimeout(lockSteadyCameraFocus, 400);
+        setTimeout(disableAutoFocus, 300);
       } catch (err) {
         isScanning = false;
         const errMsg = (err && err.message) ? err.message : String(err);
